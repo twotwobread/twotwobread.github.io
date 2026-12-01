@@ -1,0 +1,192 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flannel 패킷 경로</title><style>body{max-width:1000px;margin:0 auto;padding:clamp(12px,3vw,40px);background:#f6f8f9}</style></head><body><div id="flannel-flight" lang="ko">
+<style>
+#flannel-flight{font:15px/1.55 "Malgun Gothic",system-ui,sans-serif;color:var(--foreground,#202834);max-width:1040px;margin:auto;word-break:keep-all}
+#flannel-flight *{box-sizing:border-box}
+#flannel-flight h2{font-size:clamp(21px,3vw,30px);margin:0 0 12px;letter-spacing:-.055em}
+#flannel-flight .map{background:#101d2c;border-radius:16px;overflow:hidden;color:#e7f2ff}
+#flannel-flight .setup{padding:13px 15px 9px;border-bottom:1px solid #394959;font-size:13px}
+#flannel-flight .flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#b8c8d9}
+#flannel-flight .flow span{padding:1px 4px;border-radius:4px}
+#flannel-flight .flow .focus{color:#fff;background:#51406c}
+#flannel-flight .route-entry{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;margin-top:7px;padding:4px 8px;border-left:3px solid #817298;color:#cfdeeb}
+#flannel-flight .route-entry code{font:12px/1.5 ui-monospace,monospace;color:inherit;overflow-wrap:anywhere}
+#flannel-flight .route-entry.install{background:#332e46;border-color:#c6a1ff}
+#flannel-flight .route-entry.lookup{background:#1b433e;border-color:#70f4ce;color:white}
+#flannel-flight .match{font-weight:650}
+#flannel-flight .tailnet{margin:4px 15px 12px;padding:8px 11px;border:1px dashed #8195af;border-radius:7px;color:#e7f2ff;font-size:13px}
+#flannel-flight .tailnet.active{background:#243a59;border:1px solid #9bc5ff}
+#flannel-flight .tailnet p{margin:3px 0 0}
+#flannel-flight .tail-link{stroke:#9bc5ff;stroke-dasharray:5 5;opacity:.75}
+#flannel-flight .tail-link.active{stroke-width:6;opacity:1}
+#flannel-flight svg{display:block;width:100%;height:auto}
+#flannel-flight .nodes{fill:#16283a;stroke:#304458}
+#flannel-flight .rail{fill:none;stroke:#53667a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#flannel-flight .station{fill:#11202e;stroke:#8193a4;stroke-width:2}
+#flannel-flight svg text{font-family:inherit;fill:#eef5ff}
+#flannel-flight .node-title{font-size:17px;font-weight:650}
+#flannel-flight .net{fill:#b6c8d9;font:12px ui-monospace,monospace}
+#flannel-flight .label{font-size:13px;font-weight:600}
+#flannel-flight .packet,#flannel-flight .arp{filter:drop-shadow(0 0 5px currentColor)}
+#flannel-flight .packet{color:#70f4ce;fill:currentColor}
+#flannel-flight .arp{color:#ffc578;fill:currentColor}
+#flannel-flight .encap{fill:none;stroke:#84bfff;stroke-width:2}
+#flannel-flight .readout{margin:14px 0 8px;min-height:4.9em}
+#flannel-flight .step-title{display:block;font-size:18px;font-weight:650}
+#flannel-flight .desc{margin:4px 0 0}
+#flannel-flight .keys,#flannel-flight .ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#flannel-flight .keys{padding:0 16px 12px;color:#d0ddeb;font-size:12px}
+#flannel-flight .keys b{color:#70f4ce}#flannel-flight .keys i{color:#ffc578;font-style:normal}
+#flannel-flight .ctrl button,#flannel-flight select{font:inherit;min-height:38px;border:1px solid #80909b75;border-radius:7px;background:var(--card,#f4f7f8);color:inherit;padding:5px 12px}
+#flannel-flight button.primary{background:#17604f;color:white;border-color:#17604f}
+#flannel-flight button:disabled{opacity:.45}
+#flannel-flight .info{margin-top:12px;font-size:14px}
+#flannel-flight details summary{cursor:pointer;font-weight:600}
+#flannel-flight details p{margin:6px 0}
+#flannel-flight input[type=range]{width:100%;accent-color:#239979;margin:4px 0 10px}
+@media(max-width:480px){#flannel-flight .ctrl{gap:6px}#flannel-flight .ctrl button,#flannel-flight select{padding:5px 8px;min-height:44px}#flannel-flight .label{font-size:11px}}
+</style>
+<h2>Flannel을 따라가는 파드 패킷</h2>
+<p>주소와 파드 배치는 설명용 가상 예시입니다. 문서용 주소 대역을 사용하며, 실제 실험의 패킷 캡처를 재생하는 것은 아닙니다.</p>
+<div class="map">
+<div class="setup">
+<div class="flow" aria-label="경로 등록 순서"><span class="api">Kubernetes API · EC2 노드 정보</span> → <span class="daemon">미니 PC · Flannel 데몬</span> → <span class="kernel">Netlink → 커널 라우팅 테이블</span></div>
+<div class="route-entry"><span class="route-state"></span><code class="route-line"></code><span class="match"></span></div>
+</div>
+<svg class="scene" role="img" aria-label="미니 PC의 출발 파드에서 노드 간 VXLAN을 거쳐 EC2의 목적지 파드에 도달하는 모식도"></svg>
+<aside class="tailnet" aria-label="Tailscale 확인 구간">
+<strong>Tailscale 확인 구간 · 미니 PC ↔ EC2</strong>
+<p>VXLAN 바깥 목적지인 상대 노드 주소의 경로가 양쪽에서 Tailscale로 이어지는지 확인해. 그 경로에서 Tailscale 정책과 호스트 방화벽이 VXLAN의 UDP 8472를 양방향으로 허용해야 해.</p>
+</aside>
+<div class="keys"><span><b>●</b> 원래 패킷</span><span>◎ VXLAN 포장</span><span><i>◆</i> ARP 요청·응답</span></div>
+</div>
+<div class="readout" aria-live="polite"><strong class="step-title"></strong><p class="desc"></p></div>
+<input class="timeline" type="range" aria-label="패킷 이동 단계" min="0" value="0" step="1">
+<div class="ctrl">
+<button class="primary play" type="button">▶ 재생</button>
+<button class="prev" type="button">이전</button><button class="next" type="button">다음</button>
+</div>
+<details class="info"><summary>전송 전에 누가 길을 만들어 두나?</summary>
+<p>컨트롤 플레인이 노드별 파드 대역을 배정한다. 각 노드의 Flannel 데몬은 원격 대역으로 가는 경로와 상대 VXLAN 장치 정보를 커널에 등록한다. 이 예에서 미니 PC의 원격 경로는 <code>198.51.100.0/24 via 198.51.100.0 dev flannel.1 onlink</code>다.</p>
+<p>파드가 생기면 런타임이 Flannel CNI 플러그인을 호출한다. bridge 플러그인은 host-local이 할당한 IP를 파드에 설정하고 가상 랜선(veth)의 반대쪽을 브리지에 연결한다. 이후 그림 속 패킷은 커널이 전달한다. 출발 파드의 게이트웨이 주소 정보는 이미 학습된 상태로 가정한다.</p>
+</details>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('flannel-flight');
+  const get = selector => root.querySelector(selector);
+  const svg = get('.scene'), slider = get('.timeline'), play = get('.play');
+  const steps = [
+    ['allocate','EC2에 파드 대역이 배정된다','EC2가 조인하면 컨트롤 플레인이 Node 객체에 spec.podCIDR = 198.51.100.0/24를 기록한다. EC2의 Flannel은 같은 객체의 어노테이션에 자기 터널 주소와 VXLAN 장치의 MAC을 알린다.'],
+    ['observe','미니 PC의 Flannel이 변경을 받는다','Flannel 데몬은 Kubernetes API에서 Node 변경을 구독하고 있다. EC2의 파드 대역과 터널 정보를 읽고, 이 대역에 보낼 때 쓸 다음 홉과 출력 장치를 정한다.'],
+    ['install','Flannel이 커널에 경로를 등록한다','Netlink는 사용자 공간의 프로그램이 리눅스 커널에 네트워크 설정을 요청하는 통로다. Flannel은 터널 상대 정보와 경로를 등록한다. 아래 경로의 dev flannel.1이 VXLAN 장치를 가리킨다.'],
+    ['start','출발 파드가 패킷을 보낸다','출발 IP는 192.0.2.9, 목적지 IP는 198.51.100.2다. 원격 대역이므로 파드의 게이트웨이로 보낸다.'],
+    ['source','가상 랜선에서 노드의 브리지로','파드의 eth0와 노드 쪽 veth는 한 쌍이다. 패킷이 이 연결을 지나 cni0에 도착한다.'],
+    ['route','목적지 파드 대역을 찾는다','미니 PC 커널이 목적지 198.51.100.2를 조회한다. 가장 구체적으로 일치하는 198.51.100.0/24 경로의 출력 장치는 flannel.1이다.'],
+    ['wrap','VXLAN 장치로 넘긴다','미리 등록된 이웃 정보와 VXLAN 전달표가 원격 터널의 MAC과 노드 IP를 알려 준다. 커널은 원래 프레임을 감싸고 바깥 목적지에 EC2 노드 IP를 쓴다.'],
+    ['tunnel','두 노드 사이를 건넌다','바깥 목적지를 기준으로 EC2까지 전송한다. 포장 안의 파드 목적지 IP는 계속 198.51.100.2다.'],
+    ['unwrap','EC2에서 포장을 푼다','EC2의 VXLAN 장치가 안쪽 프레임을 꺼낸다. EC2 커널은 198.51.100.2가 로컬 브리지 cni0에 연결된 대역이라는 경로를 찾는다.'],
+    ['ask','목적지 파드의 MAC을 묻는다','이웃 캐시가 비어 있어 원래 패킷은 커널에서 기다린다. 별도의 ARP 요청이 브리지에 도착하면 브리지가 로컬 가상 랜선들로 복제한다.'],
+    ['reply','목적지 파드만 응답한다','파드 B가 자기 MAC을 알린다. 브리지는 응답의 출발 MAC으로 B가 연결된 포트를 배우고, 커널은 B의 IP와 MAC을 이웃 테이블에 기록한다.'],
+    ['forward','목적지 MAC으로 프레임을 보낸다','EC2 커널이 이웃 테이블에서 파드 B의 MAC을 읽어 프레임에 넣고 브리지로 보낸다.'],
+    ['deliver','목적지 파드에 도착한다','브리지는 전달표에서 목적지 MAC에 대응하는 veth를 찾는다. 원래 패킷이 파드 B의 eth0로 들어간다.']
+  ];
+  const sequence = steps;
+  let index = 0, fraction = 0, running = false, frame = 0, last = 0;
+  let points, packet, ring, sparks;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration = 3000;
+  function element(tag, attrs, value) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k,v));
+    if(value !== undefined) el.textContent=value;
+    svg.append(el); return el;
+  }
+  function draw() {
+    svg.replaceChildren();
+    const w = Math.max(300, Math.min(970,svg.clientWidth || 700));
+    svg.setAttribute('viewBox','0 0 '+w+' 360');
+    const a=Math.max(45,w*.09), d=w-a, b=a+(d-a)/3, c=d-(d-a)/3;
+    points={pod:[a,93],sb:[b,93],sr:[c,93],sv:[d,93],dv:[d,245],dr:[c,245],db:[b,245],dest:[a,245],other:[a,315]};
+    function label(x,y,value,cls,align='start'){element('text',{x,y,class:cls,'text-anchor':align},value)}
+    for(const [y,h,title,range] of [[9,122,'미니 PC','192.0.2.0/24'],[177,174,'EC2','198.51.100.0/24']]){
+      element('rect',{x:8,y,width:w-16,height:h,rx:13,class:'nodes'});
+      label(22,y+27,title,'node-title'); label(w-22,y+27,range,'net','end');
+    }
+    const rail=(keys)=>element('polyline',{points:keys.map(k=>points[k].join(',')).join(' '),class:'rail'});
+    rail(['pod','sb','sr','sv']);rail(['dv','dr','db','dest']);rail(['db','other']);
+    rail(['sv','dv']).classList.add('tail-link');
+    label(d-13,157,'Tailscale 확인 구간','label','end');
+    const titles={pod:'출발 파드',sb:'브리지',sr:'라우팅',sv:'flannel.1',dv:'VXLAN',dr:'라우팅',db:'브리지',dest:'파드 B',other:'다른 파드'};
+    for(const [key,[x,y]] of Object.entries(points)){
+      element('circle',{cx:x,cy:y,r:7,class:'station'});
+      label(x,y-14,titles[key],'label','middle');
+    }
+    label(a,116,'192.0.2.9','net','middle');label(a,268,'198.51.100.2','net','middle');
+    packet=element('circle',{r:5,class:'packet'});ring=element('circle',{r:10,class:'encap'});
+    sparks=Array.from({length:2},()=>element('path',{d:'M0 -5 L5 0 L0 5 L-5 0Z',class:'arp'})); paint();
+  }
+  function along(keys,t) {
+    const loc=keys.map(k=>points[k]); if(loc.length===1)return loc[0];
+    const lengths=loc.slice(1).map(([x,y],i)=>Math.hypot(x-loc[i][0],y-loc[i][1]));
+    let s=lengths.reduce((a,b)=>a+b,0)*Math.min(1,Math.max(0,t));
+    for(let i=0;i<lengths.length;i++){if(s<=lengths[i]||i===lengths.length-1){const f=s/lengths[i];return loc[i].map((v,j)=>v+(loc[i+1][j]-v)*f)}s-=lengths[i]}
+  }
+  const paths={start:['pod'],source:['pod','sb'],route:['sb','sr'],wrap:['sr','sv'],tunnel:['sv','dv'],unwrap:['dv','dr'],ask:['dr'],reply:['dr'],forward:['dr','db'],deliver:['db','dest']};
+  function paint() {
+    if(!points)return;
+    const key=sequence[index][0],t=reduced?(fraction<.5?0:1):fraction;
+    get('.tail-link').classList.toggle('active',key==='tunnel');
+    const move=(el,coords)=>el.setAttribute('transform','translate('+coords.join(' ')+')');
+    packet.style.display=paths[key]?'':'none';
+    if(paths[key]){const p=along(paths[key],t);move(packet,p);move(ring,p)}
+    ring.style.display=(key==='tunnel'||key==='wrap'&&t>.82||key==='unwrap'&&t<.18)?'':'none';
+    sparks.forEach((sp,i)=>{
+      const visible=key==='ask'&&(i===0||t>.38)||key==='reply'&&i===0;
+      sp.style.display=visible?'':'none';
+      if(visible){
+        const pos=key==='reply'?along(['dest','db','dr'],t):t<=.38?along(['dr','db'],t/.38):along(['db',i===0?'dest':'other'],(t-.38)/.62);
+        move(sp,pos);
+      }
+    });
+  }
+  function describe(){
+    const [key,title,desc]=sequence[index];
+    const pending=key==='allocate'||key==='observe';
+    const install=key==='install',lookup=key==='route'||key==='wrap';
+    get('.api').classList.toggle('focus',key==='allocate');
+    get('.daemon').classList.toggle('focus',key==='observe'||install);
+    get('.kernel').classList.toggle('focus',install||lookup);
+    get('.route-entry').classList.toggle('install',install);
+    get('.route-entry').classList.toggle('lookup',lookup);
+    get('.route-state').textContent=pending?'미니 PC · 등록 전':install?'미니 PC · 경로 추가':lookup?'미니 PC · 경로 선택':'미니 PC · 등록된 경로';
+    get('.route-line').textContent=pending?'EC2 파드 대역 항목 없음':'198.51.100.0/24 via 198.51.100.0 dev flannel.1 onlink';
+    get('.match').textContent=lookup?'198.51.100.2 ∈ 198.51.100.0/24 → flannel.1':'';
+    get('.step-title').textContent=(index+1)+' / '+sequence.length+'　'+title;
+    get('.desc').textContent=desc;
+    get('.tailnet').classList.toggle('active',key==='tunnel');
+    slider.max=sequence.length-1;slider.value=index;slider.setAttribute('aria-valuetext',title);
+    get('.prev').disabled=index===0;get('.next').disabled=index===sequence.length-1;
+    play.textContent=running?'Ⅱ 일시정지':index===sequence.length-1&&fraction===1?'↻ 다시 재생':'▶ 재생';
+  }
+  function stop(){running=false;cancelAnimationFrame(frame);last=0}
+  function jump(i){stop();index=i;fraction=i===0?0:1;describe();paint()}
+  function tick(now){
+    if(!running)return;
+    if(last)fraction+=Math.min(now-last,150)/duration;
+    last=now;
+    if(fraction>=1){fraction=1;paint();if(index===sequence.length-1){stop();describe();return}index++;fraction=0;describe()}
+    paint();frame=requestAnimationFrame(tick);
+  }
+  function toggle(){
+    if(running)stop();
+    else{if(fraction===1){index=(index+1)%sequence.length;fraction=0}running=true;last=0;frame=requestAnimationFrame(tick)}
+    describe();paint();
+  }
+  play.onclick=toggle;
+  get('.prev').onclick=()=>jump(Math.max(0,index-1));get('.next').onclick=()=>jump(Math.min(sequence.length-1,index+1));
+  slider.oninput=()=>jump(Number(slider.value));
+  jump(0);draw();let oldWidth=svg.clientWidth;
+  new ResizeObserver(()=>{if(svg.clientWidth!==oldWidth){oldWidth=svg.clientWidth;draw()}}).observe(svg);
+})();
+</script>
+</body></html>
