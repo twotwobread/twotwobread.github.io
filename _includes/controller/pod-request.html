@@ -1,0 +1,41 @@
+<fieldset class="k-example k-flow">
+  <legend>Pod 생성 요청의 처리 순서</legend>
+  <input type="radio" name="create-case" id="create-ok" checked>
+  <label for="create-ok">정상 생성</label>
+  <input type="radio" name="create-case" id="create-denied">
+  <label for="create-denied">권한 없음</label>
+  <input type="radio" name="create-case" id="create-policy">
+  <label for="create-policy">정책 위반</label>
+  {% assign cases = 'ok,denied,policy' | split: ',' %}
+  {% for scenario in cases %}
+    <div class="k-result">
+      <samp>Controller → HTTPS POST + Bearer Token</samp>
+      <ol aria-label="kube-apiserver 요청 처리 순서">
+        <li><b>Authentication</b><span>토큰 검증 → model-controller</span></li>
+        {% if scenario == 'denied' %}
+          <li class="failed"><b>Authorization</b><span>Pod 생성 권한 없음</span></li>
+          <li class="skipped"><b>이후 단계 생략</b><span>Admission과 저장에 도달하지 않음</span></li>
+        {% else %}
+          <li><b>Authorization</b><span>default에서 pods 생성 허용</span></li>
+          <li><b>Decoding</b><span>JSON → Pod 객체</span></li>
+          <li><b>Mutating Admission</b><span>Pod 실행 계정으로 default 지정</span></li>
+          <li><b>Resource Validation</b><span>Pod 명세 검사 통과</span></li>
+          {% if scenario == 'policy' %}
+            <li class="failed"><b>Validating Admission</b><span>허용되지 않은 이미지 저장소</span></li>
+            <li class="skipped"><b>Storage → etcd</b><span>저장하지 않음</span></li>
+          {% else %}
+            <li><b>Validating Admission</b><span>이미지 정책 통과</span></li>
+            <li class="success"><b>Storage → etcd</b><span>검증을 마친 model-a 저장 성공</span></li>
+          {% endif %}
+        {% endif %}
+      </ol>
+      <samp>API Server → Controller</samp>
+      {% case scenario %}
+        {% when 'ok' %}<strong>201 Created</strong>생성된 Pod 객체를 반환한다.
+        {% when 'denied' %}<strong class="error">403 Forbidden</strong>이 계정은 Pod를 만들 수 없다.
+        {% when 'policy' %}<strong class="error">403 Forbidden</strong>이 계정은 Pod를 만들 수 있지만, 이 이미지는 정책상 허용되지 않는다.
+      {% endcase %}
+    </div>
+  {% endfor %}
+  <small>설명용 예시다. 이미지 정책 위반 시 Webhook이 403으로 거부하도록 설정했다고 가정한다.</small>
+</fieldset>

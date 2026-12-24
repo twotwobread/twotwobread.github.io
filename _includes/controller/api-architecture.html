@@ -1,0 +1,27 @@
+<fieldset class="k-example k-architecture">
+  <legend>저장소에 접근하는 주체는 누구일까?</legend>
+  <input type="radio" id="via-api" name="storage-route" checked>
+  <label for="via-api">API Server 경유</label>
+  <input type="radio" id="direct-store" name="storage-route">
+  <label for="direct-store">직접 접근 가정</label>
+  {% assign routes = 'api,direct' | split: ',' %}
+  {% for route in routes %}
+  <div class="k-result">
+    <div class="k-clients"><b>Controller</b><b>kubectl</b><b>kubelet</b></div>
+    <svg class="k-fan" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M100 0V16Q100 24 108 24H292Q300 24 300 32 M500 0V16Q500 24 492 24H308Q300 24 300 32 M300 0V58"/>
+      <path d="M292 48L300 58L308 48"/>
+    </svg>
+    {% if route == 'api' %}
+      <div class="k-node k-api"><b>kube-apiserver</b>인증 · 인가 · 객체 검증</div>
+      <div class="k-down" aria-hidden="true">↓</div>
+    {% endif %}
+    <div class="k-node{% if route == 'direct' %} k-warning{% endif %}"><b>etcd</b>{% if route == 'direct' %}클라이언트가 직접 쓰기{% else %}객체 저장{% endif %}</div>
+    {% if route == 'api' %}
+      <small>클라이언트는 Kubernetes 객체를 보낸다. API Server가 공통 정책을 적용하고 저장 형식으로 변환한다.</small>
+    {% else %}
+      <small>가상의 구조다. 각 클라이언트가 저장 형식을 알아야 하고 Kubernetes의 공통 검증을 거치지 않는 쓰기가 가능해진다.</small>
+    {% endif %}
+  </div>
+  {% endfor %}
+</fieldset>
