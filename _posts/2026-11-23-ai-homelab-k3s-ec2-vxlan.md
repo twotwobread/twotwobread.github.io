@@ -1,5 +1,9 @@
 ---
 layout: post
+category: projects
+series: AI Homelab
+series_order: 4
+share-description: "로컬 K3s 클러스터에 AWS EC2 워커를 연결하고 노드 조인과 Flannel VXLAN을 통한 파드 간 통신 경로를 확인합니다."
 title: "AI Homelab: Homelab 클러스터와 AWS EC2 워커 연결 테스트"
 subtitle: "노드 조인이 가능할지와 통신 여부 테스트"
 date: 2026-11-23 00:00:00 +0900

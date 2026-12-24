@@ -1,0 +1,6 @@
+{% assign chapters = site.posts | where: 'series', include.name | sort: 'series_order' %}
+<ol class="chapters">
+  {% for chapter in chapters %}
+    <li><a {% if chapter.url == page.url %}aria-current="page"{% endif %} href="{{ chapter.url | relative_url }}">{{ chapter.title | escape }}</a></li>
+  {% endfor %}
+</ol>

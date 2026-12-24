@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 230" fill="none">
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#dbe4f5"/></pattern>
+    <circle id="node" r="6.5" fill="white" stroke="#a8bde2" stroke-width="2"/>
+    <circle id="step" r="7" fill="#2458e8" stroke="white" stroke-width="2"/>
+  </defs>
+  <rect width="360" height="230" fill="url(#grid)"/>
+  <g stroke="#bdcde8" stroke-width="2.4">
+    <path d="M40 120C80 120 78 56 120 56S160 88 200 88M40 120C80 120 80 168 120 168S160 136 200 136M120 168C160 168 160 200 200 200M200 136C240 136 240 168 280 168M200 136C240 136 240 120 280 120M200 24C240 24 240 56 280 56"/>
+    <path d="M40 120C80 120 78 56 120 56S160 24 200 24H312" stroke="#2458e8" stroke-width="3.5"/>
+  </g>
+  <use href="#node" x="200" y="88"/><use href="#node" x="120" y="168"/><use href="#node" x="200" y="136"/><use href="#node" x="200" y="200"/><use href="#node" x="280" y="120"/><use href="#node" x="280" y="168"/><use href="#node" x="280" y="56"/>
+  <circle cx="312" cy="24" r="20" fill="#2458e8" opacity=".11"/><circle cx="312" cy="24" r="13" stroke="#7fa5ff"/>
+  <use href="#step" x="40" y="120"/><use href="#step" x="120" y="56"/><use href="#step" x="200" y="24"/><use href="#step" x="312" y="24"/>
+</svg>

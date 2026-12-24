@@ -1,0 +1,1 @@
+<div class="tags">{% for tag in include.tags %}<a href="{{ '/tags/' | relative_url }}#{{ tag | escape }}">{{ tag | escape }}</a>{% endfor %}</div>

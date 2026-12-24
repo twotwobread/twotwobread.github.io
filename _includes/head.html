@@ -3,7 +3,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
   {% capture pagetitle %}
-    {%- if page.share-title -%}
+    {%- if page.url == '/' -%}
+      {{ site.title }} | {{ site.author }} · {{ site.job-title }}
+    {%- elsif paginator.page > 1 -%}
+      글 목록 {{ paginator.page }}페이지
+    {%- elsif page.share-title -%}
       {{ page.share-title | strip_html | xml_escape }}
     {%- elsif page.title -%}
       {{ page.title | strip_html | xml_escape  }}
@@ -13,7 +17,7 @@
   {% endcapture %}
 
   {% capture title %}
-    {%- if site.title and site.title-on-all-pages and (site.title != pagetitle) -%}
+    {%- if site.title and site.title-on-all-pages and site.title != pagetitle and page.url != '/' -%}
       {{ pagetitle }} | {{ site.title }}
     {%- else -%}
       {{ pagetitle }}
@@ -21,7 +25,11 @@
   {% endcapture %}
 
   {% capture description %}
-    {%- if page.share-description -%}
+    {%- if page.url == '/' -%}
+      {{ site.description | xml_escape }}
+    {%- elsif paginator.page > 1 -%}
+      {{ site.title }}의 프로젝트와 학습 기록 {{ paginator.page }}페이지입니다.
+    {%- elsif page.share-description -%}
       {{ page.share-description | strip_html | xml_escape }}
     {%- elsif page.subtitle -%}
       {{ page.subtitle | strip_html | xml_escape }}
@@ -113,13 +121,20 @@
       {%- endif -%}
     {%- elsif page.thumbnail-img -%}
       {{ page.thumbnail-img }}
-    {%- elsif site.avatar -%}
-      {{ site.avatar }}
+    {%- elsif site.share-img -%}
+      {{ site.share-img }}
     {% endif %}
   {%- endcapture -%}
   {%- assign img=img | strip -%}
 
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/dfs.svg' | relative_url }}">
+  <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="{{ title }}">
+  {% if page.url == '/404.html' %}
+    <meta name="robots" content="noindex">
+  {% else %}
+    {% include structured-data.html %}
+  {% endif %}
   <meta property="og:description" content="{{ description }}">
 
   {% if img != "" %}
@@ -129,9 +144,9 @@
   {% if page.id %}
   <meta property="og:type" content="article">
   {% if author != "" %}
-  <meta property="og:article:author" content="{{ author }}">
+  <meta property="article:author" content="https://github.com/{{ site.social-network-links.github }}">
   {% endif %}
-  <meta property="og:article:published_time" content="{{ page.date | date_to_xmlschema }}">
+  <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   {% else %}
@@ -140,13 +155,14 @@
   <link rel="canonical" href="{{ page.url | absolute_url | strip_index }}">
   {% endif %}
 
-  {% if img != "" and img != site.avatar %}
+  {% if img != "" %}
   <meta name="twitter:card" content="summary_large_image">
   {% else %}
   <meta name="twitter:card" content="summary">
   {% endif %}
+  {% if site.social-network-links.twitter %}
   <meta name="twitter:site" content="@{{ site.social-network-links.twitter }}">
-  <meta name="twitter:creator" content="@{{ site.social-network-links.twitter }}">
+  {% endif %}
 
   <meta property="twitter:title" content="{{ title }}">
   <meta property="twitter:description" content="{{ description }}">

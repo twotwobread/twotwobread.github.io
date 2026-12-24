@@ -1,5 +1,9 @@
 ---
 layout: post
+category: projects
+series: AI Homelab
+series_order: 3
+share-description: "Dex OIDC 연동에서 같은 URL이 요청 위치에 따라 다르게 동작한 이유를 NAT와 소켓 바인딩 관점에서 분석합니다."
 title: "AI Homelab 트러블슈팅: 같은 URL인데 요청 위치에 따라 결과가 달라진 이유"
 subtitle: "집에서 만드는 AI 플랫폼 ③ — Dex OIDC 연동 중 만난 NAT와 소켓 바인딩 문제"
 tags: [homelab, kubernetes, k3s, tailscale, oidc, dex, vault, networking]

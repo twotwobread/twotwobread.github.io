@@ -1,5 +1,7 @@
 ---
 layout: post
+category: learning
+share-description: "Kubernetes 스케줄러가 파드를 실행할 노드를 선택하는 과정과 노드 배치를 제어하는 설정을 살펴봅니다."
 title: (k8s) 쿠버네티스 스케줄링 분석
 thumbnail-img: /assets/img/avatar-icon.png
 tags: [k8s, kubernetes, 쿠버네티스, cka]

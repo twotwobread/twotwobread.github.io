@@ -1,5 +1,6 @@
 ---
 layout: post
+published: false
 title: (Sample) blog post to learn markdown tips
 subtitle: There's lots to learn!
 gh-repo: daattali/beautiful-jekyll

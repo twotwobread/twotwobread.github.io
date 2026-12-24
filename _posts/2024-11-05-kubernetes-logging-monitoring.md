@@ -1,5 +1,7 @@
 ---
 layout: post
+category: learning
+share-description: "Kubernetes 클러스터와 워크로드의 상태를 파악하기 위해 로그와 리소스 사용량을 확인하는 방법을 정리합니다."
 title: (k8s) 쿠버네티스 로깅 및 모니터링
 thumbnail-img: /assets/img/k8s-log1.png
 tags: [k8s, kubernetes, 쿠버네티스, cka]

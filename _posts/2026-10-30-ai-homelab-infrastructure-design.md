@@ -1,5 +1,9 @@
 ---
 layout: post
+category: projects
+series: AI Homelab
+series_order: 2
+share-description: "AI Homelab의 K3s 클러스터 구성과 Tailscale, Dex, Vault를 활용한 관리 접근 구조를 설계한 과정을 정리합니다."
 title: "AI Homelab 인프라 설계 및 구축: 클러스터 구성과 관리 접근 구조"
 subtitle: "집에서 만드는 AI 플랫폼 ② — 기존 장비와 경험을 바탕으로 구성한 인프라"
 tags: [homelab, kubernetes, k3s, tailscale, oidc, dex, vault]

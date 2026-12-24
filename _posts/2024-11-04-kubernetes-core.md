@@ -1,5 +1,7 @@
 ---
 layout: post
+category: learning
+share-description: "Kubernetes의 주요 컴포넌트가 클러스터를 관리하는 방식과 워크로드를 구성하는 기본 리소스의 역할을 정리합니다."
 title: (k8s) 쿠버네티스 클러스터 관리 리소스 및 주요 컴포넌트 분석
 thumbnail-img: /assets/img/k8s-core1.png
 tags: [k8s, kubernetes, 쿠버네티스, cka]

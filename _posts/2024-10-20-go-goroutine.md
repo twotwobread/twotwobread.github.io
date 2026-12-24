@@ -1,5 +1,7 @@
 ---
 layout: post
+category: learning
+share-description: "Go 런타임이 고루틴을 스케줄링하는 과정과 스레드의 컨텍스트 스위칭 비용을 살펴봅니다."
 title: (Go) 고루틴 동작 방법 
 thumbnail-img: /assets/img/goroutine1.png
 tags: [go, golang, 고랭, goroutine, 고루틴]

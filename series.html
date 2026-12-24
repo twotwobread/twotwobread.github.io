@@ -1,0 +1,14 @@
+---
+layout: page
+title: 시리즈
+permalink: /series/
+share-description: "Kubernetes Controller의 내부 동작을 따라가는 Deep Dive와 집에서 AI 인프라를 구축하는 AI Homelab을 순서대로 읽어보세요."
+---
+{% assign groups = site.posts | group_by: 'series' %}
+{% for group in groups %}
+  {% if group.name == '' or group.name == nil %}{% continue %}{% endif %}
+  <section id="{{ group.name | slugify }}">
+    <h2>{{ group.name }}</h2>
+    {% include series-list.html name=group.name %}
+  </section>
+{% endfor %}

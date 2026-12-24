@@ -1,0 +1,28 @@
+{% assign root = '/' | absolute_url %}
+{% assign canonical = page.url | absolute_url %}
+{% assign github = 'https://github.com/' | append: site.social-network-links.github %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "{% if page.id %}BlogPosting{% elsif page.url == '/' %}WebSite{% else %}CollectionPage{% endif %}",
+  "url": {{ canonical | jsonify }},
+  "inLanguage": {{ site.language | jsonify }},
+  "description": {{ page.share-description | default: site.description | strip_html | jsonify }},
+  {% if page.id %}
+  "headline": {{ page.title | strip_html | jsonify }},
+  "mainEntityOfPage": {{ canonical | jsonify }},
+  "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+  {% if page.last_modified_at %}"dateModified": {{ page.last_modified_at | date_to_xmlschema | jsonify }},{% endif %}
+  {% if img != '' %}"image": {{ img | absolute_url | jsonify }},{% endif %}
+  {% else %}
+  "name": {{ page.title | default: site.title | jsonify }},
+  {% endif %}
+  {% unless page.url == '/' %}
+  "isPartOf": {"@type":"WebSite", "name":{{ site.title | jsonify }}, "url":{{ root | jsonify }}},
+  {% endunless %}
+  "author": {
+    "@type":"Person", "name":{{ author | jsonify }},
+    "url":{{ github | jsonify }}, "jobTitle":{{ site.job-title | jsonify }}
+  }
+}
+</script>

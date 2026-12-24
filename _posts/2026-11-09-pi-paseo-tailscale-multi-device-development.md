@@ -1,5 +1,7 @@
 ---
 layout: post
+category: projects
+share-description: "Pi와 Paseo, Tailscale로 로컬 컴퓨터와 미니 PC에서 개발 작업을 나누고 여러 기기에서 진행 상황을 확인하는 환경을 구축합니다."
 title: "Agent 개발 환경: Paseo, Tailscale 기반 개발 환경 구축"
 subtitle: "결과는 GUI에서 읽고, 작업은 로컬과 minipc에 나눠 실행하기"
 tags: [ai-agent, pi, paseo, tailscale, wsl]

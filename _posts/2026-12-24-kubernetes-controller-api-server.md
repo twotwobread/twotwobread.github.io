@@ -6,6 +6,7 @@ series_order: 1
 css: /assets/css/deep-dive.css
 title: "Kubernetes API Server는 어떻게 요청을 처리하는가?"
 subtitle: "Kubernetes Controller Deep Dive #01"
+share-description: "Controller가 보낸 Pod 생성 요청 한 건을 따라 ServiceAccount 인증, RBAC 인가, Admission, 검증, etcd 저장과 응답까지 Kubernetes API Server의 처리 순서를 살펴봅니다."
 tags: [kubernetes, controller-runtime, kube-apiserver]
 ---
 

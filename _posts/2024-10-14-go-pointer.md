@@ -1,5 +1,7 @@
 ---
 layout: post
+category: learning
+share-description: "Go 포인터의 동작을 살펴보고 인터페이스를 구현할 때 값 리시버와 포인터 리시버에 따라 달라지는 동작을 비교합니다."
 title: (Go) 포인터 정리하기 (인터페이스 vs 구현체 리시버 사용)
 thumbnail-img: /assets/img/avatar-icon.png
 tags: [go, golang, pointer]

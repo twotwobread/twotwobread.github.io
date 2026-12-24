@@ -1,5 +1,9 @@
 ---
 layout: post
+category: projects
+series: AI Homelab
+series_order: 1
+share-description: "미니 PC와 Raspberry Pi, 클라우드 GPU를 연결해 집에서 AI 모델 서빙 환경을 만드는 이유와 프로젝트의 목표를 소개합니다."
 title: "AI Homelab을 시작하며: minipc, Raspberry Pi와 클라우드 GPU로 클러스터 만들기"
 subtitle: "집에서 만드는 AI 플랫폼 ① — 프로젝트를 시작한 이유와 목표"
 tags: [homelab, kubernetes, ai-infrastructure, platform-engineering]

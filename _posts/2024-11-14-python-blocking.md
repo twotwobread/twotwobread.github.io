@@ -1,5 +1,7 @@
 ---
 layout: post
+category: learning
+share-description: "IP 카메라 영상 처리 중 코루틴이 제어권을 넘기지 않는 문제를 통해 Python asyncio의 blocking과 non-blocking 차이를 살펴봅니다."
 title: (python) blocking, non-blocking 이해하기
 thumbnail-img: /assets/img/avatar-icon.png
 tags: [python, 파이썬, blocking, non-blocking, asyncio, 코루틴, coroutine]

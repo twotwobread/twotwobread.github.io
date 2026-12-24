@@ -10,21 +10,25 @@
 ############################
 
 # Name of website
-title: Nika Notes
+title: Depth-First Search
+subtitle: Diving deep into systems.
+language: ko
+url: https://twotwobread.github.io
+baseurl: ""
+description: &description "AI Platform Engineer 이수영의 기술 블로그. Kubernetes와 Linux의 내부 동작을 살펴보고, AI Homelab에서 모델 서빙 인프라를 설계하고 구현한 과정을 기록합니다."
 
 # Your name to show in the footer
-author: Lee Suyoung
+author: 이수영
+job-title: AI Platform Engineer
 
 ###############################################
 # --- List of links in the navigation bar --- #
 ###############################################
 
 navbar-links:
-  About Me: "aboutme"
-  Resources:
-    - Beautiful Jekyll: "https://beautifuljekyll.com"
-    - Learn markdown: "https://www.markdowntutorial.com/"
-  Author's home: "https://deanattali.com"
+  프로젝트: "/projects/"
+  학습 기록: "/learning/"
+  시리즈: "/series/"
 
 ################
 # --- Logo --- #
@@ -32,7 +36,7 @@ navbar-links:
 
 # Image to show in the navigation bar - works best with a square image
 # Remove this parameter if you don't want an image in the navbar
-avatar: "/assets/img/nika.jpg"
+share-img: /assets/img/dfs-social.png
 
 # By default, the image is cut into a circle. You can disable this behaviour by setting 'round-avatar: false'
 round-avatar: true
@@ -50,14 +54,8 @@ round-avatar: true
 # You can change the order that they show up on the page by changing the order here.
 # Uncomment the links you want to show and add your information to each one.
 social-network-links:
-  email: "someone@example.com"
-  rss: true  # remove this line if you don't want to show an RSS link at the bottom
-  facebook: deanattali
-  github: daattali
-  twitter: daattali
-  patreon: DeanAttali
-  youtube: "@daattali"
-  whatsapp: 15551212
+  github: twotwobread
+  rss: true
 #  medium: yourname
 #  reddit: yourname or r/yoursubreddit
 #  linkedin: daattali
@@ -86,7 +84,7 @@ social-network-links:
 
 # If you want your website to generate an RSS feed, provide a description
 # The URL for the feed will be https://<your_website>/feed.xml
-rss-description: This website is a virtual proof that I'm awesome
+rss-description: *description
 
 ###########################
 # --- General options --- #
@@ -102,7 +100,7 @@ share-links-active:
 
 # How to display the link to your website in the footer
 # Remove this if you don't want a link in the footer
-url-pretty: "MyWebsite.com"
+url-pretty: "twotwobread.github.io"
 
 # Add the website title to the title of every page
 title-on-all-pages: true
@@ -261,7 +259,7 @@ commentbox: "5639047607222272-proj" # Project ID, e.g. "5694267682979840-proj"
 ################
 
 # Ruby Date Format to show dates of posts
-date_format: "%B %-d, %Y"
+date_format: "%Y.%m.%d"
 
 # Facebook App ID
 #fb_app_id: ""
@@ -282,6 +280,14 @@ kramdown:
 
 # Default YAML values (more information on Jekyll's site)
 defaults:
+  - scope:
+      path: google313bceb6ec280b2d.html
+    values:
+      sitemap: false
+  - scope:
+      path: assets/html
+    values:
+      sitemap: false
   -
     scope:
       path: ""
@@ -298,6 +304,9 @@ defaults:
 
 # Exclude these files from production site
 exclude:
+  - AGENTS.md
+  - aboutme.md
+  - mise.toml
   - CHANGELOG.md
   - CNAME
   - Gemfile
