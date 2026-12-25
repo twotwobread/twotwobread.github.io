@@ -1,0 +1,18 @@
+<figure class="k-example k-auth k-config-tree">
+  <figcaption>GetConfigOrDie()가 연결 설정을 찾는 순서</figcaption>
+  <div class="k-fork">
+    <b>--kubeconfig 경로를 명시했는가?</b>
+    <div><b>예</b> → 지정한 파일 사용</div>
+    <div><b>아니요</b> ↓</div>
+    <div class="k-fork">
+      <b>KUBECONFIG 환경변수에 경로가 있는가?</b>
+      <div><b>예</b> → 해당 경로의 kubeconfig 로딩</div>
+      <div><b>아니요</b> ↓</div>
+      <div class="k-fork">
+        <b>InClusterConfig() 시도</b>
+        <div><b class="success">성공</b> → 클러스터 내부 설정 사용</div>
+        <div><b>실패</b> → 기본 kubeconfig 경로 탐색<br><samp>$HOME/.kube/config</samp></div>
+      </div>
+    </div>
+  </div>
+</figure>

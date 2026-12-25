@@ -1,0 +1,16 @@
+<figure class="k-example k-auth k-keyring">
+  <figcaption>연결하기 전, 양쪽에는 어떤 파일이 있을까?</figcaption>
+  <small>CA가 서버 인증서에 직접 서명한 예시다. 파일명과 인증서 필드는 설명을 위해 단순화했다.</small>
+  <div class="k-band"><b>발급 시점 · 인증기관(CA)</b><br>CA 개인키로 서버의 주소와 공개키 등이 담긴 인증서 정보에 서명</div>
+  <div class="k-pair">
+    <div><b>Controller Pod</b>
+      <div class="k-box read"><b>ca.crt</b>신뢰하는 CA의 인증서<hr>CA 공개키<br>↳ 발급자 서명 검증</div>
+      <div class="k-box"><b>token</b>ServiceAccount 토큰<hr>TLS 연결 후 HTTP 요청에 사용</div>
+    </div>
+    <div><b>API Server</b>
+      <div class="k-box read"><b>apiserver.crt</b>서버 인증서<hr>발급자: 클러스터 CA<br>SAN: 10.96.0.1<br>유효기간 · 서버 공개키<hr>CA의 서명</div>
+      <div class="k-box k-warning"><b>apiserver.key</b>서버 개인키<br>외부로 보내지 않음</div>
+    </div>
+  </div>
+  <div class="k-band read">연결 시점 · Controller ← 서버 인증서(apiserver.crt)의 내용 ← API Server</div>
+</figure>

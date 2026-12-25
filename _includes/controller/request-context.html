@@ -1,0 +1,20 @@
+<fieldset class="k-example k-auth">
+  <legend>두 요청이 겹쳐도 인증 결과가 섞이지 않는 이유</legend>
+  <small>A와 B가 차례로 인증을 마친 뒤 A의 권한부터 검사한다. 달라지는 건 사용자 정보를 저장하는 위치다.</small>
+  <input type="radio" name="user-context" id="ctx-local" checked><label for="ctx-local">요청별 Context</label>
+  <input type="radio" name="user-context" id="ctx-shared"><label for="ctx-shared">전역 변수 하나</label>
+  {% assign storage_modes = '요청별 Context|전역 변수 하나 (가상 비교)' | split: '|' %}
+  {% for storage in storage_modes %}
+  <div class="k-result" data-case="{{ storage }}">
+    <div class="k-pair"><div class="k-box"><b>① 요청 A 인증</b>model-controller</div><div class="k-box"><b>② 요청 B 인증</b>monitoring-agent</div></div>
+    <div class="k-down" aria-hidden="true">↓</div>
+    {% if forloop.first %}
+    <div class="k-pair"><div class="k-box read"><b>Context A</b>model-controller</div><div class="k-box read"><b>Context B</b>monitoring-agent</div></div>
+    <div class="k-band success">③ A 인가 · Context A에서 model-controller를 읽는다.</div>
+    {% else %}
+    <div class="k-band error"><b>공유 변수 currentUser</b><br><s>model-controller</s> → monitoring-agent</div>
+    <div class="k-band error">③ A 인가 · B가 덮어쓴 monitoring-agent를 읽는다.</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</fieldset>

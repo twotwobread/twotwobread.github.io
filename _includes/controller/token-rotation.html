@@ -1,0 +1,10 @@
+<figure class="k-example k-auth">
+  <figcaption>파일이 바뀐 시점과 새 토큰으로 요청하는 시점</figcaption>
+  <small>같은 Pod에서 시간이 왼쪽에서 오른쪽으로 흐른다. 기존 토큰이 아직 유효할 때 갱신에 성공한 예시다.</small>
+  <div class="k-clock">
+    <b>시간 →</b><b>시작</b><b>kubelet<br>파일 갱신</b><b>client-go<br>재읽기</b>
+    <b>token 파일</b><span class="read">기존 값</span><span class="success k-span">새 값</span>
+    <b>요청 헤더</b><span class="read k-span">기존 값</span><span class="success">새 값</span>
+  </div>
+  <div class="k-band success">Controller는 재시작 없이 계속 실행</div>
+</figure>

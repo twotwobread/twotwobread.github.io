@@ -1,0 +1,9 @@
+<figure class="k-example k-auth k-flow">
+  <figcaption>같은 Pod 생성 요청에 담긴 세 가지 질문</figcaption>
+  <small>개념을 구분한 그림이다. Controller가 사용자 이름을 별도 헤더로 보내는 것은 아니다.</small>
+  <ol>
+    <li><b>식별 · Identification</b><span>토큰에 적힌 계정은?<br>platform/model-controller</span></li>
+    <li><b>인증 · Authentication</b><span>그 계정으로 인정할 근거가 있나?<br>토큰 검증 → 확인된 사용자 정보</span></li>
+    <li><b>인가 · Authorization</b><span>이 계정이 default에 Pod를 만들 수 있나?<br>사용자 정보 + 요청한 작업 → 허용 또는 거부</span></li>
+  </ol>
+</figure>

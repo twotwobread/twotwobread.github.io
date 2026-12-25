@@ -1,0 +1,20 @@
+<figure class="k-example k-auth k-proof">
+  <figcaption>서버 인증서부터 Pod 생성 요청까지 · TLS 1.3</figcaption>
+  <small>세션을 재개하지 않고 새로 연결하는 예시다. 화살표는 메시지가 이동하는 방향이다.</small>
+  <div class="k-lanes">
+    <div class="k-actors"><b>Controller<br>클라이언트</b><b>API Server<br>서버</b></div>
+    <div class="k-message"><span>ClientHello<br>클라이언트 난수 · 키 교환 정보</span></div>
+    <div class="k-message back"><span>ServerHello<br>서버 난수 · 키 교환 정보</span></div>
+    <div class="k-message back"><span>EncryptedExtensions</span></div>
+    <div class="k-message back read"><span>Certificate<br>서버 인증서</span></div>
+    <div class="k-band read"><b>① Controller · ca.crt 속 CA 공개키</b><br>CA 서명 검증 + 접속 IP와 유효기간 등 확인<br>→ 서버 공개키를 신뢰할 근거 확보</div>
+    <div class="k-band"><b>양쪽이 같은 메시지 기록으로 서명 대상을 구성</b><br>ClientHello부터 Certificate까지의 기록을 해시하고 TLS 문맥 정보 등을 더한다.</div>
+    <div class="k-band"><b>API Server · apiserver.key 속 서버 개인키</b><br>이번 연결의 서명 대상에 서명</div>
+    <div class="k-message back read"><span>CertificateVerify<br>서버가 방금 만든 서명</span></div>
+    <div class="k-band success"><b>② Controller · apiserver.crt 속 서버 공개키</b><br>직접 구성한 서명 대상과 받은 서명으로 검증<br>→ 상대가 이번 연결에 서명할 수 있음을 확인</div>
+    <div class="k-message back"><span>Finished</span></div>
+    <div class="k-message"><span>Finished</span></div>
+    <div class="k-band success">TLS 연결 수립 · 이제 HTTP 요청을 보낸다</div>
+    <div class="k-message"><span>POST /api/v1/namespaces/default/pods<br>Authorization: Bearer &lt;토큰&gt;</span></div>
+  </div>
+</figure>

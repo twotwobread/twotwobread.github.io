@@ -1,0 +1,14 @@
+<figure class="k-example k-auth">
+  <figcaption>두 번의 POST, 서로 다른 요청자</figcaption>
+  <small>Admission에서 볼륨 설정을 추가하고 스케줄러가 Controller Pod를 실행할 노드를 정한 뒤의 흐름이다.</small>
+  <div class="k-lanes" style="--lane: 33.3333%">
+    <div class="k-actors"><b>kubelet</b><b>API Server</b><b>Controller</b></div>
+    <div class="k-phase">① kubelet의 자격 증명으로 요청</div>
+    <div class="k-message"><span>POST<br>토큰 발급</span></div>
+    <div class="k-message back read"><span>JWT와 만료 정보</span></div>
+    <div class="k-band">kubelet이 파일 준비 → 볼륨 마운트 → Controller 시작</div>
+    <div class="k-phase">② model-controller 토큰으로 요청</div>
+    <div class="k-message back k-request" style="--from: 2; --to: 3"><span>POST<br>Pod 생성</span></div>
+    <div class="k-band success">API Server가 토큰을 검증해 요청자 확인</div>
+  </div>
+</figure>

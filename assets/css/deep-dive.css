@@ -92,7 +92,43 @@
   .k-actors b { font-size: 13px; }
   .k-message { padding-top: 1.1em; }
 }
+/* Authentication figures: the same actor lanes and radio groups as the API overview. */
+.k-auth { clear: both; }
+.k-auth::after { content: ''; clear: both; display: block; }
+.k-auth .k-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; clear: both; text-align: center; font-size: clamp(13px, 3.3cqw, 16px); }
+.k-auth .k-box, .k-auth .k-band { padding: .6em; border: 1px solid var(--line); border-radius: 8px; background: var(--node); }
+.k-auth .k-box b { display: block; }
+.k-auth .k-band { clear: both; margin: .55em 0; text-align: center; font-size: .92em; }
+.k-auth .k-band.read { background: #f1f6ff; border-color: #aac4ef; }
+.k-auth .k-band.success { background: #f1fbf5; border-color: #70b892; }
+.k-auth .k-band.error, .k-auth .k-box.error { border-style: dashed; border-color: #d97973; background: #fff5f4; }
+.k-auth .k-lanes { --lane: 50%; --from: 1; --to: 2; clear: both; padding: 0; }
+.k-auth .k-lanes .k-band { margin: 1em 0 0; }
+.k-auth .k-message.k-request { border-bottom-style: solid; }
+.k-config-tree > .k-fork { clear: both; font-size: clamp(14px, 3.3cqw, 16px); }
+.k-fork { --indent: clamp(12px, 4cqw, 28px); }
+.k-fork > b { display: block; padding: .45em .65em; border-radius: 6px; background: var(--node); }
+.k-fork > div { position: relative; margin-left: var(--indent); }
+.k-fork > div:not(.k-fork) { padding: .6em 0 .4em var(--indent); }
+.k-fork > div:not(.k-fork)::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--indent) - 4px); background: linear-gradient(var(--edge),var(--edge)) left 1.35em / 100% 2px no-repeat; border-left: 2px solid var(--edge); }
+.k-fork > div:last-child:not(.k-fork)::before { height: calc(1.35em + 2px); }
+.k-keyring .k-box { margin-top: .5em; text-align: left; }
+.k-keyring .k-box hr { margin: .4em 0; border: 0; border-top: 1px solid var(--edge); }
+.k-proof .k-message span { position: relative; left: 50%; transform: translateX(-50%); display: block; width: max-content; max-width: 180%; margin-bottom: .25em; }
+.k-proof .k-actors b { padding: .5em 0; }
+@media print { .k-example.k-proof { break-inside: auto; } .k-proof .k-lanes { font-size: 9pt; } }
+.k-auth .k-map { clear: both; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .4em; align-items: center; margin-block: .45em; font-size: clamp(13px, 3.2cqw, 16px); }
+.k-auth .k-map .k-box { height: 100%; box-sizing: border-box; }
+.k-auth .k-map .k-box:last-child { background: #f1f6ff; }
+.k-auth .k-phase { margin-top: 1em; text-align: center; background: var(--paper); font-weight: 700; color: var(--muted); }
+.k-auth .k-clock { clear: both; display: grid; grid-template-columns: 4.4em repeat(3, minmax(0, 1fr)); gap: .25em; align-items: stretch; margin: .8em 0; text-align: center; font-size: clamp(13px, 3.2cqw, 16px); }
+.k-clock > * { display: grid; place-items: center; padding: .55em .12em; background: var(--node); border-radius: 5px; }
+.k-clock .read { background: #edf4ff; border: 1px solid #aac4ef; }
+.k-clock .success { background: #f1fbf5; border: 1px solid #70b892; }
+.k-clock .k-span { grid-column: span 2; }
 @media print {
+  .k-auth { container-type: normal; font-size: 10pt; break-inside: avoid; }
+  .k-auth .k-result[data-case]::before { content: attr(data-case); display: block; font-weight: bold; }
   .k-example label, .k-example input { display: none; }
   .k-example .k-result, .k-lanes { break-inside: avoid; }
 }

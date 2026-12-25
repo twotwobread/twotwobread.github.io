@@ -1,0 +1,26 @@
+<fieldset class="k-example k-auth">
+  <legend>Pod B만 교체하면 어떤 값이 바뀔까?</legend>
+  <small>두 Pod가 같은 계정을 쓴다. 삭제 후 상태는 기존 토큰이 무효화된 시점이며 UID는 설명용이다.</small>
+  <input type="radio" id="bound-start" name="bound-token" checked><label for="bound-start">두 Pod 실행</label>
+  <input type="radio" id="bound-delete" name="bound-token"><label for="bound-delete">B 삭제 후</label>
+  <input type="radio" id="bound-new" name="bound-token"><label for="bound-new">B 재생성</label>
+  {% assign pod_steps = '두 Pod 실행|B 삭제 후|같은 이름으로 B 재생성' | split: '|' %}
+  {% for step in pod_steps %}
+  <div class="k-result" data-case="{{ step }}">
+    <div class="k-band read">ServiceAccount · <b>platform/model-controller</b><br>UID: SA-1</div>
+    <div class="k-pair">
+      <div class="k-box"><b>Pod A</b>UID: POD-A<strong>토큰 A 유효</strong></div>
+      {% if forloop.first %}
+      <div class="k-box"><b>Pod B</b>UID: POD-B<strong>토큰 B 유효</strong></div>
+      {% elsif forloop.last %}
+      <div class="k-box"><b>새 Pod B</b>UID: POD-C<strong>토큰 C 유효</strong></div>
+      {% else %}
+      <div class="k-box error"><b>Pod B 삭제됨</b>이전 UID: POD-B<strong class="error">토큰 B 무효</strong></div>
+      {% endif %}
+    </div>
+    {% if forloop.first %}<div class="k-band">계정 UID는 같고 토큰에 기록된 Pod UID는 다르다.</div>
+    {% elsif forloop.last %}<div class="k-band error">이전 토큰 B는 여전히 무효 · POD-B ≠ POD-C</div>
+    {% else %}<div class="k-band">계정과 Pod A는 그대로 유지된다.</div>{% endif %}
+  </div>
+  {% endfor %}
+</fieldset>
