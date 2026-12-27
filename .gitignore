@@ -1,5 +1,7 @@
 # project
 _site
+.jekyll-cache/
+.jekyll-metadata
 .sass-cache
 .vagrant
 
@@ -9,5 +11,3 @@ Thumbs.db
 ehthumbs.db
 
 Gemfile.lock
-
-beautiful-jekyll-theme-*.gem
