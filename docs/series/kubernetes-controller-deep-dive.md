@@ -1,32 +1,16 @@
----
-layout: post
-title: "Kubernetes Controller Deep Dive — 집필 계획"
-published: false
----
-
 # Kubernetes Controller Deep Dive
 
-로컬 집필 계획. `published: false`는 사이트 발행만 막는다. 체크는 발행이 아니라 **초안 완료**를 뜻한다. 발행하면 파일 경로와 상태를 갱신한다.
+체크는 발행이 아니라 **초안 완료**를 뜻한다. 발행 여부는 각 편의 경로와 진행 기록을 확인한다.
 
 ## 출발점
 
 `Reconcile()`이 반환된 뒤, 사용자가 CR을 다시 수정하지 않아도 누가 상태의 변화를 발견하고 어떤 작업을 다시 실행할까? 한 번의 API 요청에서 출발해 저장된 상태가 Controller에 다시 전달되는 경로까지 따라간다.
 
-## 글의 역할
+Deployment 생성부터 실제 컨테이너 실행, cgroup 및 장치 사용 프로세스 추적은 [Runtime 시리즈](kubernetes-runtime-deep-dive.md)에서 관리한다. 직접 구현한 Controller와 실험 결과는 AI Homelab 프로젝트 글로 구분한다.
 
-글의 목적에 맞춰 설명의 깊이를 정한다. 전체 흐름을 소개하는 글은 정상 경로를 따라가고 오류는 해당 단계를 이해하는 예시로만 쓴다. 핵심 개념은 입력·처리·결과를 설명하고, 배경 개념은 첫 등장 때 한두 문장으로 소개한다. 별도의 문제 상황이나 내부 구현을 깊이 알아야 하는 내용은 후속 편으로 넘긴다.
+## 시각 자료 참고
 
-- **Deep Dive (`learning`)**: 한 편에 하나의 핵심 질문을 둔다. 공식 문서의 보장과 특정 버전의 구현을 구분하고, 저장소·태그·파일·함수 링크를 남긴다. 설명용 코드와 예상 상황은 실제 관찰과 구분한다. 별도 실험·검증 장은 두지 않는다.
-- **실무 회고 (`learning`)**: 실제 관찰과 당시 수정, 지금의 코드 분석과 가설, 재설계 대안을 구분한다. 비공개 코드, 내부 경로, 고객 정보는 공개하지 않는다.
-- **AI Homelab (`projects`)**: 직접 구현한 Controller와 실험 환경, 측정 결과, 장애 및 개선 과정을 기록하고 근거가 된 Deep Dive 글을 연결한다.
-- **Runtime 시리즈**: Deployment 생성부터 실제 컨테이너 실행, cgroup 및 장치 사용 프로세스 추적은 `kubernetes-runtime-deep-dive-plan.md`에서 관리한다.
-
-## 본문에서 코드와 시각 자료를 쓰는 기준
-
-- 독자가 직접 결과를 예측할 수 있게 먼저 구체적인 입력을 제시하고, 상태 변화나 분기점을 그림·선택형 예시로 보여준 뒤 짧은 코드와 연결한다. 실제 구현 발췌와 의사 코드를 구분한다.
-- 여러 컴포넌트의 책임은 구조도, 시간 순서와 경쟁 상황은 시퀀스 다이어그램, 같은 조건에서 정책만 바뀌는 경우는 선택형 비교를 우선한다. 색상 외에 상태와 결과를 글자로 표시한다.
-- 공통 스타일: `css: /assets/css/deep-dive.css`를 글의 Front Matter에 지정한다. Controller·Runtime 시리즈 모두 흰 바탕과 회색 노드, 진한 실선 요청, 점선 응답, 파란 조회 응답, 초록 성공, 빨간 거부, 주황 점선 강조를 쓴다. 상태 이름과 숫자를 반드시 병기한다.
-- `_includes/controller/`의 `api-architecture.html`(구조 비교), `create-race.html`(시퀀스), `pod-request.html`(단계별 분기), `replicas.html`(상태 변화)을 참고한다. 선택형 예시는 `fieldset.k-example` 안에서 최대 4개 라디오와 같은 순서의 `div.k-result`를 사용한다. 페이지 안에서 `id`와 그룹별 `name`이 겹치지 않게 한다. 작은 화면과 키보드 조작을 확인한다.
+- [시각화 기준](../writing/visuals.md)에 따라 구체적인 입력과 상태 변화를 짧은 코드로 연결한다. `_includes/controller/`의 `api-architecture.html`(구조 비교), `create-race.html`(시퀀스), `pod-request.html`(단계별 분기), `replicas.html`(상태 변화)을 참고한다.
 - 02에서 발행한 예시: 설정 우선순위는 `client-config.html`, 파일·키의 관계와 TLS 메시지 순서는 `certificate.html` → `server-proof.html`, 발급과 사용 주체의 차이는 `token-request.html`, 상태 변화는 `bound-token.html`, 요청별 정보 비교는 `request-context.html`을 참고한다.
 - 01: Pod 생성 요청의 전체 흐름과 API Server의 역할. 활성 Pod 2/3/4개 비교는 Reconcile 편에서 활용한다. 06: 네트워크 분할에서 Linearizable/Serializable 읽기 비교. 07: 같은 초기 수량에서 단순 쓰기와 CAS 재시도의 차이. 개념 예시를 실측값과 구분한다.
 
