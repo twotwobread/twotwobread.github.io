@@ -12,8 +12,7 @@ layout: base
       {% else %}<a class="eyebrow" href="{{ '/learning/' | relative_url }}">학습 기록</a>{% endif %}
       <h1>{{ page.title | escape }}</h1>
       {% if page.subtitle and page.subtitle contains page.series %}{% elsif page.subtitle %}<p>{{ page.subtitle }}</p>{% endif %}
-      {% assign minutes = content | strip_html | number_of_words | plus: 199 | divided_by: 200 %}
-      <div class="byline">{{ page.author | default: site.author }} · <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: site.date_format }}</time> · 약 {{ minutes }}분</div>
+      <div class="byline">{{ page.author | default: site.author }} · <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: site.date_format }}</time></div>
       {% include tags.html tags=page.tags %}
     </header>
     {% if page.series %}
