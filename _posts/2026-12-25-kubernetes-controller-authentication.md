@@ -4,9 +4,9 @@ category: learning
 series: Kubernetes Controller Deep Dive
 series_order: 2
 css: /assets/css/deep-dive.css
-title: "Kubernetes Controller는 어떻게 API Server와 통신하는가?"
-subtitle: "Kubernetes Controller Deep Dive #02"
-share-description: "Controller에 API Server 주소를 설정하지 않아도 클러스터에 연결되는 이유와 서버 인증서, ServiceAccount 토큰을 통해 양쪽이 서로를 확인하는 과정을 살펴봅니다."
+title: "Kubernetes Controller와 API Server는 어떻게 서로를 인증하는가?"
+subtitle: "Kubernetes Controller Deep Dive #02 · Authentication"
+share-description: "Controller가 TLS 인증서로 API Server를 확인하고, API Server가 ServiceAccount 토큰을 검증해 Pod 생성 요청의 주체를 식별하는 과정을 따라갑니다."
 tags: [kubernetes, controller-runtime, client-go, ServiceAccount]
 ---
 
@@ -18,9 +18,11 @@ tags: [kubernetes, controller-runtime, client-go, ServiceAccount]
 err := r.Create(ctx, pod)
 ```
 
-그런데 코드를 다시 보니 요청을 받는 쪽보다 보내는 쪽이 궁금해졌다. 다른 서비스의 API를 호출하려면 보통 어디로 요청을 보낼지 주소부터 설정한다. Controller를 배포하면서는 API Server 주소를 환경변수로 넣어 준 기억이 없었다. **같은 Controller 이미지를 두 클러스터에 배포하면 각각 어디로 요청을 보낼지 어떻게 알까?**
+이 한 줄에는 API Server의 주소도, 요청을 보내는 Controller의 계정도 보이지 않는다. Controller는 연결한 상대가 내가 요청을 보내려던 API Server라는 걸 어떻게 확인할까? 반대로 API Server는 이 요청을 어느 계정의 요청으로 처리해야 하는지 어떻게 알까?
 
-이번에도 `platform` 네임스페이스에서 실행 중인 Controller가 `default` 네임스페이스에 `model-a` Pod를 만드는 요청을 따라가 보자. 이번에는 요청을 보내기 전, Controller가 시작되는 시점부터 살펴봤다.
+이번에도 `platform` 네임스페이스의 Controller가 `default`에 `model-a` Pod를 만드는 요청을 따라가 봤다. **양쪽이 상대를 확인하는 데 사용하는 정보가 다르다.** Controller는 TLS 연결을 맺을 때 서버 인증서를 검증하고, API Server는 HTTP 요청에 담긴 ServiceAccount 토큰을 검증한다. 양쪽 모두 인증서를 제시하는 mTLS와는 다른 방식이다.
+
+먼저 Controller가 어느 서버에 연결할지부터 알아야 한다. 나는 배포할 때 API Server 주소를 환경변수로 넣어 준 기억이 없었다. 같은 Controller 이미지를 두 클러스터에 배포하면 각각 어디로 요청을 보낼지 어떻게 알까?
 
 > Kubernetes v1.31.2, controller-runtime v0.19.1, client-go v0.31.2의 구현을 기준으로 한다. 주소와 요청은 설명용 예시이며, 클러스터 내부에서는 기본 토큰 자동 마운트를 사용하는 경우를 가정했다.
 
@@ -360,4 +362,4 @@ handler.ServeHTTP(w, req)
 
 내가 API Server 주소를 넣지 않아도 Controller가 연결될 수 있었던 건 kubelet이 컨테이너에 접속 정보를 제공하고 client-go가 이를 읽었기 때문이다. Controller는 서버 인증서를 검증한 뒤 토큰을 보냈고, API Server는 그 토큰을 검증해 요청자를 확인했다.
 
-이제 API Server는 이 요청을 `platform/model-controller` 계정의 요청으로 처리한다. 이 계정이 `default`에 Pod를 만들 수 있는지는 아직 판단하지 않았다. 다음 글에서는 Controller 코드에 작성한 RBAC 주석이 실제 권한으로 이어지는 과정을 살펴보려고 한다.
+이제 API Server는 이 요청을 `platform/model-controller` 계정의 요청으로 처리한다. 이 계정이 `default`에 Pod를 만들 수 있는지는 아직 판단하지 않았다. 다음 글에서는 API Server가 방금 확인한 사용자 정보와 Pod 생성 요청을 어떤 권한 규칙에 대조하는지 살펴보려고 한다.
