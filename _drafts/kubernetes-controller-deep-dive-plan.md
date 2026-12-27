@@ -34,10 +34,10 @@ published: false
 
 1편은 전체 경로, 2편은 연결과 인증, 3편은 인가, 4편은 Admission과 검증을 다룬다. 5편부터는 저장소의 보장과 클라이언트가 책임질 부분을 구분한다.
 
-- [x] **01. Kubernetes API Server는 어떻게 요청을 처리하는가?** — `_posts/2026-12-24-kubernetes-controller-api-server.md` · 발행 커밋 `a189371`, origin/master 푸시 완료. 한 건의 Pod 생성 요청을 HTTPS 전송부터 응답까지 추적한다. 403 사례는 인가와 검증의 차이를 설명할 때만 사용한다.
-- [x] **02. Kubernetes Controller는 어떻게 API Server와 통신하는가?** — `_posts/2026-12-25-kubernetes-controller-authentication.md` · 초안 `7daf98f`, 발행 `969c27d` · origin/master 푸시 후 [공개 글](https://twotwobread.github.io/2026-12-25-kubernetes-controller-authentication/) HTTP 200 및 본문 확인.
-- [ ] **03. Kubebuilder의 RBAC 주석은 어떻게 실제 권한이 되는가?** — 2편의 인증 결과와 같은 Pod 생성 요청을 인가 규칙에 연결한다.
-- [ ] **04. Pod를 생성할 권한이 있다면 어떤 Pod든 생성할 수 있을까?** — Admission, Validation과 Istio Sidecar Injection.
+- [x] **01. Kubernetes API Server는 어떻게 요청을 처리하는가?** · API Request Lifecycle — `_posts/2026-12-24-kubernetes-controller-api-server.md` · 발행 커밋 `a189371`, origin/master 푸시 완료. 한 건의 Pod 생성 요청을 HTTPS 전송부터 응답까지 추적한다. 403 사례는 인가와 검증의 차이를 설명할 때만 사용한다.
+- [x] **02. Kubernetes Controller와 API Server는 어떻게 서로를 인증하는가?** · Authentication — `_posts/2026-12-25-kubernetes-controller-authentication.md` · 초안 `7daf98f`, 발행 `969c27d` · origin/master 푸시 후 [공개 글](https://twotwobread.github.io/2026-12-25-kubernetes-controller-authentication/) HTTP 200 및 본문 확인.
+- [x] **03. Kubernetes API Server는 어떻게 요청자의 권한을 확인하는가?** · Authorization & RBAC — `_posts/2026-12-27-kubernetes-controller-authorization.md` · 시각화 `1cac23c`, 발행 `dca1e20` · origin/master 푸시 후 [공개 글](https://twotwobread.github.io/2026-12-27-kubernetes-controller-authorization/) HTTP 200 및 제목·본문 확인. 인증된 요청에서 출발해 Authorizer의 판단과 RBAC 규칙 탐색을 따라간다. Kubebuilder는 규칙을 배포하는 사례로 다룬다.
+- [ ] **04. Kubernetes API Server는 어떻게 리소스를 검증하는가?** · Admission & Validation — Pod 명세 처리와 Istio Sidecar Injection.
 - [ ] **05. Kubernetes 객체는 어떻게 etcd에 저장되는가?** — API 표현과 저장 표현, Registry와 Storage 인터페이스, Key, 인코딩 및 응답 객체. 두 Controller가 같은 이름으로 생성을 시도하는 사례(`create-race.html`)로 etcd 조건부 생성과 409 AlreadyExists를 설명한다. 독립적인 질문이 부족하면 06과 통합한다.
 - [ ] **06. etcd는 어떻게 분산 환경에서 데이터 일관성을 보장하는가?** — 네트워크 분리, Raft Quorum, Commit과 Apply, ReadIndex, Linearizable/Serializable Read.
 - [ ] **07. Kubernetes는 어떻게 동시성 충돌을 방지하는가?** — 개별 연산이 선형화 가능해도 Lost Update가 발생하는 이유. MVCC, CAS, Transaction, `resourceVersion`의 보호 범위.
@@ -66,7 +66,11 @@ published: false
 - **책임:** ServiceAccount Controller의 기본 계정 유지, Admission의 Pod 명세 변경, kubelet의 TokenRequest와 파일 갱신, API Server의 발급·검증, client-go의 재읽기를 구분했다. 요청별 Context에 담긴 사용자 정보에서 마쳤다.
 - **범위:** Kubernetes v1.31.2, controller-runtime v0.19.1, client-go v0.31.2, TLS 1.3 기준. 인증과 인가를 별도 글로 분리했다. mTLS 비교는 본문에서 제외했고 kubelet의 TLS Bootstrap·CSR·인증서 회전은 별도 주제 후보로 남긴다.
 
-### 03. 인가와 RBAC — 다음 집필 시작점
+### 03. 인가와 RBAC — 발행 기록
+
+- 시리즈 부제 표시 `ca9a60b`, 1·2편 주제 정리 `468e5c0`. 기존 URL을 유지하고 1~3편의 제목·부제·본문을 공개 페이지에서 확인했다.
+
+- `_includes/controller/`의 `rbac-generation`, `rbac-resolution`, `rbac-cache`로 생성·탐색·갱신을 설명한다. 선택형 예시는 `rbac-scope`(조합), `authorization-attributes`(요청), `rbac-index`(캐시 후보), `rbac-binding`(Binding 위치), `authorizer-chain`(순서)이다. Namespace Index와 List-Watch는 Binding 탐색 비용을 설명하는 범위까지만 다뤘다. Reflector 재연결과 DeltaFIFO는 Informer 편으로 넘긴다.
 
 - **요청 고정:** `system:serviceaccount:platform:model-controller`가 `POST /api/v1/namespaces/default/pods`로 `model-a`를 만든다. 계정의 `platform`과 대상의 `default`를 구분한다. 2편의 `request.UserFrom(ctx)`에서 출발해 `verb=create`, `apiGroup=""`, `resource=pods`, `namespace=default`가 인가 입력이 되는 경로를 따라간다.
 - **배포 시점과 요청 시점 구분:** Kubebuilder RBAC 마커 → `controller-gen`이 생성한 규칙 → 별도로 준비한 ServiceAccount·Binding → 실제 배포 결과를 확인한다. 요청 시 API Server가 읽는 것은 Go 주석이 아니라 적용된 권한 규칙과 연결 정보다. Scaffold와 생성물, 배포 도구별 차이는 버전 고정 예제로 확인한다.
@@ -74,7 +78,9 @@ published: false
 - **보충 범위:** Role/ClusterRole과 두 Binding의 적용 범위, 최소 권한, Authorizer의 Allow/Deny/NoOpinion을 우선한다. Node·Webhook·ABAC, Subresource와 Non-resource URL은 필요할 때만 비교한다. NodeRestriction은 Admission이다.
 - **다음 경계:** Pod 생성 권한이 있다는 사실과 어떤 Pod 명세든 허용된다는 주장은 다르다. 구체적인 정책 검증은 4편으로 넘긴다.
 
-### 04. Admission과 Validation
+### 04. Admission과 Validation — 다음 집필 시작점
+
+- 3편의 `default/create-pods` RoleBinding으로 인가를 통과한 `model-a` 요청에서 시작한다. 같은 Pod 한 개의 GPU 요청량만 1개에서 100개로 바꿔 본문을 읽는 단계로 연결한다.
 
 - GPU 요청 제한 사례로 Authorization의 경계 설명. 저장 전 Admission과 저장 후 Reconcile의 차이.
 - Mutating/Validating 단계, ServiceAccount·LimitRanger·ResourceQuota 등 내장 플러그인과 외부 Webhook 구분.
