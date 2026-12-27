@@ -1,0 +1,15 @@
+<fieldset class="k-example k-auth k-rbac">
+  <legend>검증 서버가 어떤 응답을 보냈을까?</legend>
+  <input type="radio" name="admit-outcome" id="admit-denied" checked><label for="admit-denied">거부 응답</label>
+  <input type="radio" name="admit-outcome" id="admit-timeout"><label for="admit-timeout">5초간 응답 없음</label>
+  <div class="k-result" data-case="명시적 거부">
+    <div class="k-band read">검증 서버의 응답 · allowed: false</div>
+    <div class="k-pair"><div class="k-box error"><b>Fail</b>요청 거부</div><div class="k-box error"><b>Ignore</b>요청 거부</div></div>
+    <small>GPU 100개가 상한 4개를 초과했다. failurePolicy를 적용할 상황이 아니다.</small>
+  </div>
+  <div class="k-result" data-case="호출 시간 초과">
+    <div class="k-band k-warning">5초 경과 · Webhook 호출 실패</div>
+    <div class="k-pair"><div class="k-box error"><b>Fail</b>요청 거부</div><div class="k-box read"><b>Ignore</b>나머지 검사 진행</div></div>
+    <small>GPU 상한을 확인하지 못했다. 이제 failurePolicy에 따라 결과가 갈린다.</small>
+  </div>
+</fieldset>

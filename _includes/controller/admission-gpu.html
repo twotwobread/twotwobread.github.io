@@ -1,0 +1,25 @@
+<fieldset class="k-example k-auth k-rbac k-flow">
+  <legend>GPU 수만 바꾸면 어느 단계에서 결과가 달라질까?</legend>
+  <small>spec.containers의 inference와 istio-proxy를 합산한다. GPU는 inference만 요청하며 다른 제한에는 걸리지 않는다.</small>
+  {% assign amounts = '1|4|100' | split: '|' %}
+  {% for n in amounts %}
+  <input type="radio" name="admit-gpus" id="admit-gpu-{{ n }}"{% if forloop.first %} checked{% endif %}><label for="admit-gpu-{{ n }}">GPU {{ n }}개</label>
+  {% endfor %}
+  {% for n in amounts %}
+  {% assign gpu_count = n | plus: 0 %}
+  <div class="k-result" data-case="GPU {{ n }}개">
+    <ol>
+      <li><span>RBAC · default의 pods/create</span><b>허용</b></li>
+      <li><span>디코딩 · 생략한 requests에 limits 값 적용</span><b>GPU {{ n }}개</b></li>
+      <li><span>Mutating Admission · istio-proxy 추가</span><b>GPU {{ n }} + 0개</b></li>
+      <li><span>Pod 자체 검증 · 유효한 명세</span><b>통과</b></li>
+      {% if gpu_count > 4 %}
+      <li class="failed"><span>Validating Admission · 합계 {{ n }} &gt; 4</span><b>거부 · status.code: 403</b></li>
+      {% else %}
+      <li><span>Validating Admission · 합계 {{ n }} ≤ 4</span><b class="success">허용</b></li>
+      {% endif %}
+    </ol>
+    {% if gpu_count > 4 %}<strong class="error">저장하지 않음 · 403 Forbidden</strong>{% else %}<strong>저장 성공 시 201 Created · 노드 배치는 아직 결정되지 않음</strong>{% endif %}
+  </div>
+  {% endfor %}
+</fieldset>
