@@ -66,6 +66,62 @@ if (toc && headings.length > 1) {
   window.addEventListener('scroll', updateSection, { passive: true });
 }
 
+// Keep the Markdown block readable if the CDN or an individual diagram fails.
+const diagrams = document.querySelectorAll('.blog-post pre > code.language-mermaid');
+if (diagrams.length) {
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js';
+  script.integrity = 'sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2';
+  script.crossOrigin = 'anonymous';
+  script.onload = async () => {
+    const { mermaid } = window;
+    mermaid.initialize({
+      startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true,
+      theme: 'base', htmlLabels: false,
+      themeVariables: {
+        fontFamily: 'system-ui, sans-serif', primaryColor: '#f5f6f8',
+        primaryTextColor: '#182331', primaryBorderColor: '#93a5bc', lineColor: '#566578',
+        actorBkg: '#f5f6f8', actorBorder: '#93a5bc', actorTextColor: '#182331',
+        actorLineColor: '#93a5bc', signalColor: '#215fc5', signalTextColor: '#182331'
+      },
+      flowchart: { nodeSpacing: 22, rankSpacing: 36, padding: 12, subGraphTitleMargin: { top: 8, bottom: 10 } },
+      sequence: { width: 108, height: 42, actorMargin: 66, mirrorActors: false }
+    });
+    await document.fonts.ready;
+    for (const [index, code] of diagrams.entries()) {
+      try {
+        const { svg } = await mermaid.render(`diagram-${index}`, code.textContent.trim());
+        const figure = document.createElement('figure');
+        figure.className = 'post-diagram';
+        figure.innerHTML = svg;
+        const width = figure.querySelector('svg').viewBox.baseVal.width;
+        figure.style.setProperty('--diagram-width', `${width}px`);
+        const pre = code.parentElement;
+        const tools = pre.previousElementSibling;
+        const source = document.createElement('details');
+        source.innerHTML = '<summary>Mermaid 원문</summary>';
+        const zoom = document.createElement('button');
+        zoom.type = 'button';
+        zoom.className = 'diagram-zoom';
+        zoom.textContent = '확대';
+        zoom.setAttribute('aria-pressed', 'false');
+        zoom.addEventListener('click', () => {
+          const expanded = figure.classList.toggle('expanded');
+          zoom.setAttribute('aria-pressed', String(expanded));
+          zoom.textContent = expanded ? '화면에 맞추기' : '확대';
+          figure.scrollLeft = 0;
+        });
+        pre.before(figure, zoom, source);
+        if (tools?.classList.contains('code-tools')) source.append(tools);
+        source.append(pre);
+      } catch (error) {
+        console.warn('Mermaid 렌더링 실패', error);
+      }
+    }
+  };
+  document.head.append(script);
+}
+
 if (navigator.clipboard) {
   for (const code of document.querySelectorAll('.blog-post pre > code')) {
     const pre = code.parentElement;

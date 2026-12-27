@@ -84,6 +84,12 @@ summary { cursor:pointer; color:var(--blue); font-weight:600 }
 .blog-post table { display:block; overflow:auto; border-collapse:collapse; margin:1.6em 0; font-size:.92em }
 .blog-post th,.blog-post td { text-align:left; border:1px solid var(--line); padding:.55em .85em; min-width:5em }
 .blog-post th { background:var(--surface) }
+.post-diagram { margin:1.6rem 0 .4rem; padding:.75rem; border:1px solid var(--line); border-radius:12px; overflow:auto; line-height:1.4; letter-spacing:normal; break-inside:avoid }
+.post-diagram svg { display:block; margin:auto }
+.diagram-zoom { float:right; padding:.1rem .6rem; font-size:.85rem; color:var(--blue) }
+.diagram-zoom + details summary { cursor:pointer; color:var(--muted); font-size:.85rem }
+@media screen { .post-diagram.expanded svg { width:max(180%, var(--diagram-width)); max-width:none !important } }
+@media print { .diagram-zoom, .diagram-zoom + details { display:none } }
 .blog-post hr { border:0; border-top:1px solid var(--line); margin:2em 0 }
 code,pre,samp { font-family:var(--mono); letter-spacing:0 }
 :not(pre)>code { font-size:.88em; background:#eff3fa; color:#174896; padding:.12em .28em; border-radius:4px }
