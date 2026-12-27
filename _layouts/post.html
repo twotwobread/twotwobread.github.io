@@ -5,7 +5,9 @@ layout: base
   <article>
     <header class="post-head">
       {% if page.series %}
-        <a class="eyebrow" href="{{ '/series/' | relative_url }}#{{ page.series | slugify }}">{{ page.series }} / {{ page.series_order }}</a>
+        <a class="eyebrow" href="{{ '/series/' | relative_url }}#{{ page.series | slugify }}">
+          {% if page.subtitle contains page.series and page.subtitle contains ' · ' %}{{ page.subtitle | escape }}{% else %}{{ page.series | escape }} / {{ page.series_order }}{% endif %}
+        </a>
       {% elsif page.category == 'projects' %}<a class="eyebrow" href="{{ '/projects/' | relative_url }}">프로젝트</a>
       {% else %}<a class="eyebrow" href="{{ '/learning/' | relative_url }}">학습 기록</a>{% endif %}
       <h1>{{ page.title | escape }}</h1>
