@@ -1,0 +1,24 @@
+<fieldset class="k-example k-auth k-rbac">
+  <legend>네임스페이스 이름만 알 때 RoleBinding을 찾는 방법</legend>
+  <small>가상의 캐시에 RoleBinding 다섯 개가 있다. 요청 대상 네임스페이스를 선택해 보자.</small>
+  {% assign namespaces = 'default platform production' | split: ' ' %}
+  {% assign binding_sets = 'create-pods read-logs|read-pods|read-pods read-secrets' | split: '|' %}
+  {% for ns in namespaces %}
+  <input type="radio" name="index-ns" id="index-{{ ns }}"{% if forloop.first %} checked{% endif %}><label for="index-{{ ns }}">{{ ns }}</label>
+  {% endfor %}
+  {% for selected in namespaces %}
+  <div class="k-result" data-case="조회 대상: {{ selected }}">
+    <div class="k-band">RoleBindings("<b>{{ selected }}</b>").List(labels.Everything())</div>
+    <div class="rb-index"><b>인덱스</b><span></span><b>객체 저장소의 키</b></div>
+    {% for ns in namespaces %}
+    {% assign names = binding_sets[forloop.index0] | split: ' ' %}
+    <div class="rb-index{% if selected == ns %} read{% endif %}">
+      <span>{{ ns }}</span><span>{% if selected == ns %}→{% else %}·{% endif %}</span>
+      <span>{% for name in names %}{{ ns }}/<wbr>{{ name }}{% unless forloop.last %}<br>{% endunless %}{% endfor %}</span>
+    </div>
+    {% if selected == ns %}{% assign count = names.size %}{% endif %}
+    {% endfor %}
+    <div class="k-band read">전체 5개 중 <b>{{ selected }}의 {{ count }}개</b>가 후보 → 이제 subjects를 비교한다.</div>
+  </div>
+  {% endfor %}
+</fieldset>

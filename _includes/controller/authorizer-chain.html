@@ -1,0 +1,27 @@
+<fieldset class="k-example k-auth k-rbac k-flow">
+  <legend>먼저 판단한 Authorizer가 달라지면 결과도 바뀔까?</legend>
+  <small>가상 예시다. 앞의 두 경우에는 RBAC가 허용할 규칙이 있고 Webhook은 거부하도록 설정했다. 마지막은 양쪽 모두 판단을 유보하는 별도 조건이다.</small>
+  {% assign scenarios = 'RBAC 먼저|Webhook 먼저|모두 NoOpinion' | split: '|' %}
+  {% for scenario in scenarios %}
+  <input type="radio" name="chain-order" id="chain-{{ forloop.index }}"{% if forloop.first %} checked{% endif %}><label for="chain-{{ forloop.index }}">{{ scenario }}</label>
+  {% endfor %}
+  {% for scenario in scenarios %}
+  <div class="k-result" data-case="{{ scenario }}">
+    <ol>
+      {% if forloop.first %}
+      <li class="success"><b>① RBAC</b><span>Allow · 규칙 일치</span></li>
+      <li class="skipped"><b>② Webhook</b><span>호출하지 않음</span></li>
+      {% elsif forloop.last %}
+      <li><b>① RBAC</b><span>NoOpinion · 허용 규칙 없음</span></li>
+      <li><b>② Webhook</b><span>NoOpinion · 판단 유보</span></li>
+      {% else %}
+      <li class="failed"><b>① Webhook</b><span>Deny · 명시적 거부</span></li>
+      <li class="skipped"><b>② RBAC</b><span>호출하지 않음</span></li>
+      {% endif %}
+    </ol>
+    {% if forloop.first %}<div class="k-band success">Allow → 인가 통과</div>
+    {% elsif forloop.last %}<div class="k-band error">NoOpinion → 허용한 Authorizer가 없어 403 Forbidden</div>
+    {% else %}<div class="k-band error">Deny → 명시적으로 거부해 403 Forbidden</div>{% endif %}
+  </div>
+  {% endfor %}
+</fieldset>

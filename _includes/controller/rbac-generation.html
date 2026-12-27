@@ -1,0 +1,15 @@
+<figure class="k-example k-auth k-rbac">
+  <figcaption>같은 config 디렉터리 안에서도 파일을 만드는 주체가 다르다</figcaption>
+  <div class="k-pair">
+    <div class="k-box"><b>프로젝트 초기화</b>Kubebuilder</div>
+    <div class="k-box"><b>Marker 읽기</b>controller-gen</div>
+    <div>↓ 기본 파일 준비</div><div>↓ 규칙 생성</div>
+    <div class="k-box">service_<wbr>account.yaml<br>role_<wbr>binding.yaml<br>manager.yaml</div>
+    <div class="k-box read"><b>role.yaml</b>ClusterRole<br>manager-role</div>
+  </div>
+  <svg class="k-fan" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V18H300V0 M200 18V45 M195 39L200 45L205 39"/></svg>
+  <div class="k-node"><b>Kustomize</b>파일 조합 · 이름과 참조 변경</div>
+  <div class="rb-edge">↓ kubectl apply</div>
+  <div class="k-band success">클러스터에 적용 · ServiceAccount와 ClusterRole을 ClusterRoleBinding으로 연결</div>
+  <small>Kubebuilder v4.3.1 예제의 기본 구성이다. make manifests만 실행하면 로컬 파일 생성에서 끝난다.</small>
+</figure>

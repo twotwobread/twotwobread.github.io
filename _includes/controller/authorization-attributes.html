@@ -1,0 +1,23 @@
+<fieldset class="k-example k-auth k-rbac">
+  <legend>같은 계정으로 Pod API를 호출해도 verb와 name이 달라진다</legend>
+  <small>요청을 선택하면 인가에 전달할 값이 바뀐다. 이 단계에서는 아직 허용 여부를 판단하지 않는다.</small>
+  {% assign verbs = 'create get list watch' | split: ' ' %}
+  {% for verb in verbs %}
+  <input type="radio" name="attr-verb" id="attr-{{ verb }}"{% if forloop.first %} checked{% endif %}><label for="attr-{{ verb }}">{{ verb | capitalize }}</label>
+  {% endfor %}
+  {% for verb in verbs %}
+  <div class="k-result" data-case="{{ verb }}">
+    <div class="k-band"><b>{% if verb == 'create' %}POST{% else %}GET{% endif %}</b> /api/v1/namespaces/default/pods{% if verb == 'get' %}<b class="read">/model-a</b>{% elsif verb == 'watch' %}<b class="read">?watch=true</b>{% endif %}</div>
+    <div class="k-pair">
+      <div class="k-box">메서드와 URL<br>↓ 요청 해석<b>RequestInfo</b></div>
+      <div class="k-box">Bearer 토큰<br>↓ 인증<b>user.Info</b></div>
+    </div>
+    <div class="rb-edge">↓ GetAuthorizerAttributes()</div>
+    <div class="rb-frame">
+      <small>user.name = system:<wbr>serviceaccount:<wbr>platform:<wbr>model-controller<br>namespace = default · apiGroup = "" · resource = pods</small>
+      <div class="k-pair"><div class="k-box read"><b>verb = {{ verb }}</b></div><div class="k-box read"><b>name = {% if verb == 'get' %}model-a{% else %}""{% endif %}</b></div></div>
+    </div>
+    {% if verb == 'create' %}<div class="k-band k-warning">본문의 metadata.name은 model-a지만 URL에는 이름이 없다.</div>{% endif %}
+  </div>
+  {% endfor %}
+</fieldset>

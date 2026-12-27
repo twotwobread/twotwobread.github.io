@@ -1,0 +1,29 @@
+<fieldset class="k-example k-auth k-rbac">
+  <legend>규칙과 Binding의 종류를 바꾸면 어디에 Pod를 만들 수 있을까?</legend>
+  <small>각 조합을 단독으로 적용한다. 계정은 platform/model-controller, 규칙은 pods/create로 같다.</small>
+  {% assign combinations = 'ClusterRole + RoleBinding|Role + RoleBinding|ClusterRole + ClusterRoleBinding' | split: '|' %}
+  {% for combo in combinations %}
+  <input type="radio" name="rbac-combo" id="combo-{{ forloop.index }}"{% if forloop.first %} checked{% endif %}><label for="combo-{{ forloop.index }}">{{ combo }}</label>
+  {% endfor %}
+  {% for combo in combinations %}
+  {% assign kinds = combo | split: ' + ' %}
+  <div class="k-result" data-case="{{ combo }}">
+    <div class="rb-frame">
+      <b>클러스터</b>
+      {% if kinds.first == 'Role' %}<div class="rb-frame rb-ns"><b>네임스페이스 · default</b>{% endif %}
+      <div class="k-band"><b>{{ kinds.first }}</b> · manager-role<br>pods / create</div>
+      {% if forloop.first %}<div class="rb-frame rb-ns"><b>네임스페이스 · default</b>{% endif %}
+      <div class="rb-edge">↑ roleRef · 규칙 참조</div>
+      <div class="k-band read"><b>{{ kinds.last }}</b> · create-pods</div>
+      {% unless forloop.last %}</div>{% endunless %}
+      <div class="rb-edge">↓ subjects · 권한을 받을 계정</div>
+      <div class="rb-frame rb-ns"><b>네임스페이스 · platform</b>ServiceAccount<br>model-controller</div>
+    </div>
+    <div class="rb-grants">
+      <span class="success">default<br><b>허용</b></span>
+      {% assign other_ns = 'platform|production' | split: '|' %}
+      {% for ns in other_ns %}<span class="{% if kinds.last == 'ClusterRoleBinding' %}success{% else %}error{% endif %}">{{ ns }}<br><b>{% if kinds.last == 'ClusterRoleBinding' %}허용{% else %}거부{% endif %}</b></span>{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</fieldset>

@@ -1,0 +1,25 @@
+<fieldset class="k-example k-auth k-rbac">
+  <legend>RoleBinding을 어디에 만들었을까?</legend>
+  <small>platform/model-controller가 default에 Pod를 생성한다. 다른 권한 부여 없이 create-pods의 위치만 바꾼다.</small>
+  <input type="radio" name="rbac-location" id="rbac-default" checked><label for="rbac-default">default에 생성</label>
+  <input type="radio" name="rbac-location" id="rbac-platform"><label for="rbac-platform">platform에 생성</label>
+  {% assign rbac_scopes = 'default|platform' | split: '|' %}
+  {% for scope in rbac_scopes %}
+  <div class="k-result" data-case="RoleBinding 위치: {{ scope }}">
+    <div class="k-band"><b>① Node → NoOpinion</b><br>요청자는 kubelet이 아닌 ServiceAccount다.</div>
+    <div class="k-down" aria-hidden="true">↓</div>
+    <div class="k-band read"><b>② RBAC → default의 RoleBinding 조회</b><br>ClusterRoleBinding에서 허용 규칙을 찾지 못했다.</div>
+    <div class="k-pair">
+      <div class="k-box"><b>조회할 곳</b>default</div>
+      <div class="k-box {% if forloop.first %}success{% else %}error{% endif %}"><b>create-pods 위치</b>{{ scope }} · {% if forloop.first %}일치{% else %}불일치{% endif %}</div>
+    </div>
+    {% if forloop.first %}
+    <div class="k-band"><b>③ RBAC → Allow</b><br>계정이 일치하고 manager-role이 pods/create를 허용한다.</div>
+    <div class="k-band success"><b>인가 통과</b> · 다음 핸들러로 요청을 넘긴다.</div>
+    {% else %}
+    <div class="k-band"><b>③ RBAC → NoOpinion</b><br>default의 후보 목록에 create-pods가 없다.</div>
+    <div class="k-band error"><b>403 Forbidden</b> · 두 Authorizer 모두 허용하지 않았다.</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</fieldset>

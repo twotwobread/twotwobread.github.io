@@ -126,7 +126,19 @@
 .k-clock .read { background: #edf4ff; border: 1px solid #aac4ef; }
 .k-clock .success { background: #f1fbf5; border: 1px solid #70b892; }
 .k-clock .k-span { grid-column: span 2; }
+/* RBAC: boundaries represent scope; only the selected namespace yields keys. */
+.k-rbac .rb-frame { clear: both; padding: .65em; margin: .55em 0; border: 1.5px solid var(--edge); border-radius: 9px; text-align: center; font-size: .94em; }
+.k-rbac .rb-frame > b { display: block; margin-bottom: .4em; }
+.k-rbac .rb-ns { border-style: dashed; background: var(--paper); font-size: inherit; }
+.k-rbac .rb-edge { text-align: center; margin: .4em 0; font-size: .92em; }
+.k-rbac .rb-grants, .k-rbac .rb-index { display: grid; gap: .4em; font-size: clamp(13px, 3cqw, 16px); }
+.k-rbac .rb-grants { grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
+.k-rbac .rb-index { grid-template-columns: minmax(0, 1fr) 1em minmax(0, 2fr); align-items: center; padding: .5em; color: var(--muted); border-bottom: 1px solid var(--line); }
+.k-rbac .rb-index.read { background: #f1f6ff; color: var(--read); font-weight: 600; }
+.k-rbac .k-box { align-content: center; }
+.k-rbac .k-band.k-warning { background: var(--warm); border: 1px dashed var(--caution); }
 @media print {
+  fieldset.k-rbac { break-inside: auto; }
   .k-auth { container-type: normal; font-size: 10pt; break-inside: avoid; }
   .k-auth .k-result[data-case]::before { content: attr(data-case); display: block; font-weight: bold; }
   .k-example label, .k-example input { display: none; }

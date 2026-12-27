@@ -1,0 +1,16 @@
+<figure class="k-example k-auth k-rbac">
+  <figcaption>API Server 안에서 캐시를 갱신하는 경로와 읽는 경로</figcaption>
+  <div class="k-pair">
+    <div class="k-box"><b>변경을 받을 때</b>RoleBinding API</div>
+    <div class="k-box"><b>인가할 때</b>Pod 생성 요청</div>
+    <div>↓ LIST 결과 · WATCH 이벤트</div><div>↓ 인증된 사용자 · RequestInfo</div>
+    <div class="k-box"><b>Informer</b>Reflector가 받은 변경 처리</div>
+    <div class="k-box"><b>RBAC Authorizer</b>Lister로 default 목록 요청</div>
+    <div>↓ 객체와 인덱스 갱신</div><div class="read">↓ 조회 · ↑ 후보 목록 반환</div>
+  </div>
+  <div class="rb-frame">
+    <b>Indexer · API Server의 로컬 메모리</b>
+    <div class="k-map"><div class="k-box">네임스페이스 인덱스<br><b>default</b></div><span>키 →</span><div class="k-box">객체 저장소<br><b>default/<wbr>create-pods</b></div></div>
+  </div>
+  <small>RoleBinding 조회만 표시했다. Pod 생성 요청이 올 때마다 왼쪽의 LIST를 다시 실행하지 않는다.</small>
+</figure>

@@ -1,0 +1,25 @@
+<figure class="k-example k-auth k-config-tree k-rbac">
+  <figcaption>RBAC는 어디까지 탐색하고 언제 멈출까?</figcaption>
+  <div class="k-fork">
+    <b>① ClusterRoleBinding 중 허용하는 규칙이 있는가?</b>
+    <div>있음 → <b class="success">Allow · 탐색 종료</b></div>
+    <div class="read">없음 ↓</div>
+    <div class="k-fork">
+      <b>② 요청 대상 네임스페이스가 있는가?</b>
+      <div>없음 → <b>NoOpinion</b> · 예: Node 조회</div>
+      <div class="read">있음 · 이번 요청은 default ↓</div>
+      <div class="k-fork">
+        <b>③ 해당 네임스페이스의 RoleBinding 중 허용하는 규칙이 있는가?</b>
+        <div class="success">있음 → <b>Allow</b> · 이번 요청은 create-pods에서 종료</div>
+        <div>없음 → <b>NoOpinion</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="rb-frame">
+    <b>①과 ③에서 Binding 하나를 검사하는 순서</b>
+    <div class="k-map"><div class="k-box">subjects가 요청자와 일치?</div><span>아니오 →</span><div class="k-box">다음 Binding</div></div>
+    <div class="rb-edge">일치 ↓ roleRef로 규칙 조회</div>
+    <div class="k-map"><div class="k-box">RuleAllows()가 참인 규칙이 있는가?</div><span>없음 →</span><div class="k-box">다음 Binding</div></div>
+    <div class="success">있음 ↓ 즉시 Allow</div>
+  </div>
+</figure>
