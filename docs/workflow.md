@@ -1,0 +1,47 @@
+# 독립 작업과 Pull Request
+
+## 작업 공간
+
+읽기만 할 때는 worktree가 필요 없다. 수정 작업은 **한 세션에 하나의 전용 worktree, 한 작업에 하나의 브랜치와 PR**을 사용한다. 이미 이 작업의 전용 worktree에 있다면 재사용한다. 새 세션이 같은 폴더를 연 것만으로는 격리되지 않는다.
+
+1. `git status -sb -uall`, `git worktree list`, `paseo workspace ls --json`으로 실제 경로와 브랜치, 다른 세션의 작업을 확인한다. 기존 변경의 소유자가 불분명하면 그 경로에서 수정하지 않는다.
+2. 새 작업은 **원본 저장소 루트**에서 아래 예시의 이름을 바꿔 시작한다. `post/<slug>`, `docs/<topic>`, `fix/<topic>`처럼 브랜치를 구분하고 worktree 이름도 겹치지 않게 한다.
+
+```bash
+git fetch origin master
+paseo workspace create --path "$PWD" --isolation worktree \
+  --mode branch-off --base origin/master \
+  --new-branch post/example-topic --worktree-slug post-example-topic \
+  --title '예시 주제 집필' --json
+```
+
+3. 응답의 `workspaceId`와 `cwd`를 확인한다. **생성해도 현재 셸이나 Agent가 자동으로 이동하지 않는다.** Paseo에서 새 워크스페이스를 열어 세션을 시작하거나, 기존 세션의 도구가 지원하면 반환된 `cwd`를 모든 명령·편집의 기준 경로로 지정한다. `git -C <cwd> status -sb -uall`로 브랜치를 확인하고 그 경로의 `AGENTS.md`를 적용한다. 생성에 실패하면 멈추고 알린다.
+4. `origin/master`에는 다른 worktree의 미커밋 초안과 아직 병합되지 않은 규칙이 없다. 필요한 선행 PR이 있다면 병합 후 최신 기준으로 시작한다. 다른 세션의 파일을 임의 복사하거나 `stash`, `reset`, `clean`으로 정리하지 않는다.
+
+## 병렬 작업의 경계
+
+- 한 게시글은 해당 원고·전용 그림·필요한 시리즈 항목만 바꾼다. 공통 레이아웃·렌더러·집필 규칙의 독립적인 변경은 별도 `fix/` 또는 `docs/` 작업으로 분리한다. 여러 글에서 같은 컴포넌트가 필요하면 공통 PR을 먼저 병합한다.
+- 파일은 격리돼도 병합 충돌은 가능하다. 같은 시리즈는 편 번호와 맡을 절을 먼저 정한다. 계획 전체 재정렬이나 같은 규칙 문단 수정은 순차 반영한다. PR 전에 최신 기준에서 slug·`series_order` 중복과 관련 링크를 다시 확인한다.
+- 미리보기는 [로컬 실행](site.md#로컬-실행)을 따른다. worktree마다 `_site/`는 다르지만 호스트의 포트는 공유한다. 이미 사용 중인 서버를 종료하거나 그 결과로 다른 브랜치를 검증하지 않는다.
+
+## 커밋과 PR
+
+- 커밋 전 브랜치가 자신의 작업 브랜치인지 확인한다. `git add -- <대상 경로...>`로 파일을 지정한 뒤 `git diff --cached --check`와 `git diff --cached`로 실제 내용을 검토한다. 다른 작업이 스테이징돼 있으면 중단한다. 커밋 요청만 받았다면 여기서 커밋하고 브랜치·경로·해시를 보고한다.
+- 원격 반영 전 `git fetch origin master` 후 `git log --oneline HEAD..origin/master`와 `git diff --stat origin/master...HEAD`를 확인한다. 기준이 바뀌면 깨끗한 전용 브랜치에서 `git merge origin/master`로 통합하고 다시 검토·빌드한다. 다른 글이나 규칙을 덮어쓰지 말고 해결 방향이 모호하면 사용자에게 확인한다. 강제 푸시하지 않는다.
+- 푸시 요청은 작업 브랜치에만 적용한다. PR 요청은 필요 시 해당 브랜치 푸시까지 포함한다. `upstream`이나 CLI 기본 저장소에 의존하지 않고 대상 저장소와 base를 명시한다. 아래는 작업 브랜치에서 PR을 여는 예시다.
+
+```bash
+branch=$(git branch --show-current) &&
+  test -n "$branch" && test "$branch" != master &&
+  git push -u origin "HEAD:refs/heads/$branch" &&
+  gh pr create --repo twotwobread/twotwobread.github.io \
+    --base master --head "$branch" --title '변경 요약' --body '변경 이유, 검증 결과, 미확인 사항'
+```
+
+- 같은 작업에 열린 PR이 있으면 같은 브랜치에 후속 커밋을 푸시한다. `gh pr checks <번호> --repo twotwobread/twotwobread.github.io`로 검사 상태를 확인한다. PR 생성·검사 성공과 병합·Pages 배포는 각각 별개다.
+
+## 병합과 정리
+
+병합은 명시적으로 요청받은 경우에만 PR을 통해 수행한다. 발행이라면 [배포 확인](publishing.md)을 따른다. 원본 `master`는 사용자 작업이 없는 상태에서만 `git pull --ff-only origin master`로 동기화한다. 다른 세션의 체크아웃을 대신 변경하지 않는다.
+
+Paseo의 `workspace archive`는 소속 세션·터미널을 종료하고 관리 중인 worktree를 제거할 수 있다. 병합과 미커밋·미푸시 작업, 다른 사용 세션을 확인하고 정리를 요청받았을 때만 정확한 `workspaceId`로 보관한다.
