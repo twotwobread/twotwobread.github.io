@@ -29,7 +29,7 @@ mise install
 mise exec -- bundle install
 ```
 
-초안까지 확인할 때는 다음 서버를 사용한다. 브라우저에서 <http://127.0.0.1:4000/>을 연다. `_config.yml` 변경 후에는 재시작한다.
+초안까지 확인할 때는 해당 [작업 공간](workflow.md#작업-공간) 루트에서 서버를 실행한다. 브라우저에서 <http://127.0.0.1:4000/>을 연다. 다른 세션이 `4000`을 사용하면 `ss -ltn` 등으로 빈 포트를 확인해 `--port 4001`처럼 바꾸고 실제 주소를 안내한다. `_config.yml` 변경 후에는 자신의 서버만 재시작한다.
 
 ```bash
 mise exec -- bundle exec jekyll serve --drafts --host 127.0.0.1 --port 4000
