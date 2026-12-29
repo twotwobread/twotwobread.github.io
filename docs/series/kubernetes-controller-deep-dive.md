@@ -22,7 +22,7 @@ Deployment 생성부터 실제 컨테이너 실행, cgroup 및 장치 사용 프
 - [x] **02. Kubernetes Controller와 API Server는 어떻게 서로를 인증하는가?** · Authentication — `_posts/2026-12-25-kubernetes-controller-authentication.md` · 초안 `7daf98f`, 발행 `969c27d` · origin/master 푸시 후 [공개 글](https://twotwobread.github.io/2026-12-25-kubernetes-controller-authentication/) HTTP 200 및 본문 확인.
 - [x] **03. Kubernetes API Server는 어떻게 요청자의 권한을 확인하는가?** · Authorization & RBAC — `_posts/2026-12-27-kubernetes-controller-authorization.md` · 시각화 `1cac23c`, 발행 `dca1e20` · origin/master 푸시 후 [공개 글](https://twotwobread.github.io/2026-12-27-kubernetes-controller-authorization/) HTTP 200 및 제목·본문 확인. 인증된 요청에서 출발해 Authorizer의 판단과 RBAC 규칙 탐색을 따라간다. Kubebuilder는 규칙을 배포하는 사례로 다룬다.
 - [x] **04. Kubernetes API Server는 어떻게 리소스를 변경하고 검증하는가?** · Admission & Validation — `_posts/2026-12-27-kubernetes-controller-admission.md` · 발행 PR 기준 경로. `model-a`의 GPU 요청과 Istio Sidecar Injection.
-- [ ] **05. Kubernetes API Server는 어떻게 여러 버전의 리소스를 지원하는가?** · API Versioning & Conversion Webhook — `Model` 한 개를 다른 버전으로 쓰고 읽는 경로.
+- [x] **05. Kubernetes API Server는 어떻게 하나의 리소스를 여러 버전으로 제공하는가?** · API Versioning & Conversion Webhook — `_posts/2026-12-29-kubernetes-controller-version-conversion.md` · 발행 PR 기준 경로. 같은 Model을 여러 버전으로 읽고 쓰면서 GPU 종류가 유실될 수 있는 조건을 살핀다.
 - [ ] **06. Kubernetes 객체는 어떻게 etcd에 저장되는가?** — API 표현과 저장 표현, Registry와 Storage 인터페이스, Key, 인코딩 및 응답 객체. 두 Controller가 같은 이름으로 생성을 시도하는 사례(`create-race.html`)로 etcd 조건부 생성과 409 AlreadyExists를 설명한다. 독립적인 질문이 부족하면 07과 통합한다.
 - [ ] **07. etcd는 어떻게 분산 환경에서 데이터 일관성을 보장하는가?** — 네트워크 분리, Raft Quorum, Commit과 Apply, ReadIndex, Linearizable/Serializable Read.
 - [ ] **08. Kubernetes는 어떻게 동시성 충돌을 방지하는가?** — 개별 연산이 선형화 가능해도 Lost Update가 발생하는 이유. MVCC, CAS, Transaction, `resourceVersion`의 보호 범위.
@@ -72,13 +72,14 @@ Deployment 생성부터 실제 컨테이너 실행, cgroup 및 장치 사용 프
 - 의존 서비스 장애, timeout, failurePolicy, 명시적 거부와 호출 실패, 재호출과 멱등성.
 - 정책을 어디에 둘까? Pod 자체 검증과 CRD OpenAPI 스키마 검증, ValidatingAdmissionPolicy의 CEL과 Webhook을 구분한다.
 
-### 05. API Versioning — 분리 결정과 다음 집필 시작점
+### 05. API Versioning — 발행 원고
 
 - **변경 이력:** 04 학습 중 `Hub()`와 `storage: true`가 같은 역할인지 헷갈렸던 지점에서 분리했다. 기존 08(CRD 버전 관리)과 09(클라이언트 REST 경로)를 새 05에 통합하려 했으나, 클라이언트 경로 결정은 API Server 흐름을 마친 뒤 Controller 편으로 넘긴다. 기존 05~07은 06~08로, 10~12는 09~11로 이동한다. 04의 디코딩은 역직렬화 → 기본값 적용 → 내부 타입 변환을 소개하고, GPU Request 기본값이 Admission에 전달되는 사례에 집중한다. HTTP 헤더 등 사례의 판단에 영향을 주지 않는 배경 설명은 생략한다. 타입 매핑과 버전 변환은 05에서 같은 객체를 여러 버전으로 읽고 쓰는 데 필요한 범위로, 저장 표현을 실제로 기록하는 과정은 06에서 다룬다.
 - **대표 사례:** `Model/model-a`의 `v1alpha1`(`gpuCount`) → `v1beta1`(`gpu.count`) → `v1`(`resources.gpu.count`). 구버전 클라이언트가 CREATE한 객체를 신·구버전에서 GET한다. CREATE 응답과 GET의 실제 변환 지점, 캐시 여부를 구분해 시퀀스로 그린다. LIST/WATCH의 변환, UPDATE 왕복 시 신규 필드 유실과 보존도 살핀다.
 - **서버의 객체 표현:** 이미 경로가 정해진 요청에서 시작한다. API Server의 Scheme, 내장 API의 External/Internal과 Defaulting·Conversion을 CRD 처리와 대조한다.
 - **변환 구현:** 버전별 스키마와 `served`, 정확히 하나의 `storage`, `None`과 `Webhook`, `ConversionReview`의 목표 버전과 객체 배열, `AdmissionReview`와의 차이. API Server와 controller-runtime의 책임을 나눠 `Hub()`, `ConvertTo()`, `ConvertFrom()`을 따라간다. Hub와 Storage Version을 동일시하지 않는다.
 - **운영 경계:** 변환 서버 장애가 읽기에 미치는 영향, `storage` 변경만으로 기존 레코드가 재작성되지 않는 이유, `status.storedVersions`, 마이그레이션과 구버전 제거 순서. 출발점: [CRD 버전 관리](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/), [Kubernetes v1.31.2 converter.go](https://github.com/kubernetes/kubernetes/blob/v1.31.2/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/conversion/converter.go), [controller-runtime v0.19.1 convertViaHub()](https://github.com/kubernetes-sigs/controller-runtime/blob/v0.19.1/pkg/webhook/conversion/conversion.go#L123-L172).
+- **06 시작점**은 두 Controller가 동시에 같은 이름의 객체를 생성하는 요청이다. 05에서 저장 버전으로 변환한 객체가 어떤 키에 기록되고, 어느 단계에서 한 요청이 `409 AlreadyExists`로 실패하는지 따라간다.
 
 ## 후속 학습과 회고
 
