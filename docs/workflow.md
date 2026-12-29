@@ -49,6 +49,17 @@ branch=$(git branch --show-current) &&
 
 병합은 명시적으로 요청받은 경우에만 PR을 통해 수행한다. **초안 병합 요청을 받으면 PR 생성·병합 전에 [발행 절차](publishing.md)를 먼저 적용한다.** 이미 열린 PR을 병합할 때도 해당 글의 최종 변경 파일을 확인한다.
 
-원본 `master`는 사용자 작업이 없는 상태에서만 `git pull --ff-only origin master`로 동기화한다. 다른 세션의 체크아웃을 대신 변경하지 않는다.
+### 병합 후 자동 정리
 
-Paseo의 `workspace archive`는 소속 세션·터미널을 종료하고 관리 중인 worktree를 제거할 수 있다. 병합과 미커밋·미푸시 작업, 다른 사용 세션을 확인하고 정리를 요청받았을 때만 정확한 `workspaceId`로 보관한다.
+병합을 맡은 에이전트는 아래 확인을 마치면 별도 정리 요청을 기다리지 않고 **방금 병합한 PR의 전용 작업 공간과 작업 브랜치만** 정리한다. 사용자가 유지를 요청했거나 PR 개설까지만 요청했다면 정리하지 않는다. 다른 병합 완료 작업을 일괄 정리하지 않는다.
+
+1. **병합과 배포를 확인한다.** `gh pr view <번호> --repo twotwobread/twotwobread.github.io --json state,baseRefName,headRefName,headRefOid,mergeCommit`으로 `master`에 병합된 PR인지 확인한다. 배포가 있는 변경은 해당 병합 커밋의 Pages 성공까지 기다린다. 게시글 발행은 [공개 URL 검증](publishing.md#발행-절차)까지 마친다.
+2. **원본 저장소를 동기화한다.** 원본이 `master`이고 사용자 변경이나 로컬 전용 커밋이 없을 때만 원본 루트에서 `git pull --ff-only origin master`를 실행한다. 병합 커밋이 최신 `origin/master`에 포함됐는지 확인한다. 다른 세션의 체크아웃은 변경하지 않는다.
+3. **남은 작업을 확인한다.** `git worktree list`와 `paseo workspace ls --background --json`에서 해당 작업의 `workspaceId`, `cwd`, 브랜치를 대조한다. `isolation: worktree`인 전용 공간만 대상으로 한다. `git -C <cwd> status -sb -uall`로 미커밋·미추적 변경을 확인한다. 로컬 HEAD가 PR의 `headRefOid`와 같고, `git ls-remote --heads origin refs/heads/<작업브랜치>` 결과도 같은 커밋이거나 이미 삭제된 상태여야 한다. 조회 실패를 삭제로 간주하지 않는다. 같은 저장소의 전용 브랜치인지, 다른 열린 PR의 head나 base로 쓰이지 않는지도 확인한다.
+4. **사용 중인 세션을 보호한다.** `paseo ls --global --background --json`과 `paseo terminal ls --workspace <workspaceId> --json`으로 소속 에이전트와 터미널을 확인한다. 같은 경로를 참조하는 다른 workspace, 사용 중인 세션·터미널 또는 보존할 파일이 있으면 정리하지 않는다. 현재 실행 중인 에이전트가 대상 workspace 소속이면 스스로 보관하지 않는다. 이 작업에서 직접 띄운 미리보기만 종료한다.
+
+한 단계라도 실패하거나 대상이 불분명하면 정리를 보류하고 이유와 남은 작업을 알린다. 확인이 끝났다면 **대상 worktree 밖의 원본 저장소**에서 다음 순서로 진행한다.
+
+1. `paseo workspace archive <workspaceId>`로 정확히 해당 공간만 보관한다. 소속 에이전트와 터미널도 보관되며, 마지막 활성 참조가 사라지면 Paseo가 관리하는 worktree가 제거된다. `paseo workspace ls --background --json`과 `git worktree list`에서 제거를 확인한다. 남아 있으면 수동으로 강제 제거하지 않고 중단한다.
+2. 같은 저장소의 전용 작업 브랜치만 정리한다. `master`나 공유 브랜치는 삭제하지 않는다. 남은 브랜치가 여전히 PR의 `headRefOid`를 가리키는지 다시 확인한다. 다른 열린 PR이 사용하거나 새 커밋이 있으면 보존한다. 원격에 남아 있으면 `git push origin --delete <작업브랜치>`로 정리하고, 로컬에 남아 있으면 `git branch -d <작업브랜치>`를 사용한다. 삭제가 거부되면 강제 삭제하지 않는다.
+3. `git branch --list <작업브랜치>`와 원격 조회로 결과를 확인한다. 병합·배포 결과와 함께 보관한 공간, 정리한 브랜치, 보류한 항목과 이유를 보고한다.
