@@ -18,7 +18,7 @@ mise exec -- bundle exec jekyll serve --drafts --host 127.0.0.1 --port 4000
 
 ## 글을 쓰고 관리하는 방법
 
-게시글 한 편의 학습을 시작할 때 새 Git worktree와 브랜치를 만들고, 발행까지 하나의 Pull Request로 진행합니다. 운영 문서 변경은 별도 작업으로 분리합니다.
+게시글 한 편의 학습을 시작할 때 새 Git worktree와 브랜치를 만들고, 발행까지 하나의 Pull Request로 진행합니다. 초안 병합을 요청하면 같은 PR에서 글을 `_posts/`로 옮겨 발행합니다. 운영 문서 변경은 별도 작업으로 분리합니다.
 
 [Paseo로 작업 공간 만들기와 PR 절차](docs/workflow.md)를 참고하세요. 여러 작업을 동시에 미리 볼 때는 서버마다 다른 포트를 사용합니다.
 

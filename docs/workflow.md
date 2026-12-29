@@ -47,6 +47,8 @@ branch=$(git branch --show-current) &&
 
 ## 병합과 정리
 
-병합은 명시적으로 요청받은 경우에만 PR을 통해 수행한다. 발행이라면 [배포 확인](publishing.md)을 따른다. 원본 `master`는 사용자 작업이 없는 상태에서만 `git pull --ff-only origin master`로 동기화한다. 다른 세션의 체크아웃을 대신 변경하지 않는다.
+병합은 명시적으로 요청받은 경우에만 PR을 통해 수행한다. **초안 병합 요청을 받으면 PR 생성·병합 전에 [발행 절차](publishing.md)를 먼저 적용한다.** 이미 열린 PR을 병합할 때도 해당 글의 최종 변경 파일을 확인한다.
+
+원본 `master`는 사용자 작업이 없는 상태에서만 `git pull --ff-only origin master`로 동기화한다. 다른 세션의 체크아웃을 대신 변경하지 않는다.
 
 Paseo의 `workspace archive`는 소속 세션·터미널을 종료하고 관리 중인 worktree를 제거할 수 있다. 병합과 미커밋·미푸시 작업, 다른 사용 세션을 확인하고 정리를 요청받았을 때만 정확한 `workspaceId`로 보관한다.
